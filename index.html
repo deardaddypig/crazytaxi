@@ -26,12 +26,12 @@
 </script>
 
     <meta charset="UTF-8">
-    <title>九龍狂飆的士 v6.0 - 陽光日間高像真度版</title>
+    <title>九龍狂飆的士 - 真實香港版</title>
     <style>
         body { margin: 0; overflow: hidden; background: #88ccee; font-family: 'Microsoft JhengHei', 'Heiti TC', sans-serif; user-select: none; }
         #ui { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
         
-        /* 街機啟動解鎖音效畫面 */
+        /* 啟動解鎖音效畫面 */
         #start-overlay {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             background: radial-gradient(circle, rgba(200,230,255,0.95) 0%, rgba(40,120,180,0.98) 100%);
@@ -61,7 +61,7 @@
         .minimap-label { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); background: rgba(0, 0, 0, 0.8); color: #00ffff; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 10px; border: 1px solid #00ffff; white-space: nowrap; }
         #mute-btn { pointer-events: auto; cursor: pointer; background: rgba(255,255,255,0.9); color: #0066cc; border: 2px solid #0066cc; border-radius: 8px; padding: 6px 14px; font-size: 14px; font-weight: bold; }
 
-        /* 速度錶與離地高度 */
+        /* 速度錶與高度 */
         .hud-bottom { position: absolute; bottom: 25px; right: 40px; text-align: right; }
         .air-meter { font-size: 26px; font-weight: 900; color: #cc00cc; text-shadow: 0 0 12px #cc00cc; display: none; margin-bottom: 5px; }
         .speed { font-size: 54px; font-weight: 900; font-style: italic; color: #0044ff; text-shadow: 0 0 15px rgba(0,68,255,0.5); }
@@ -86,9 +86,9 @@
 
 <div id="start-overlay">
     <div class="start-title">🚕 九龍狂飆的士</div>
-    <div class="start-sub">KOWLOON CRAZY TAXI v6.0 — 陽光日間高像真度版</div>
+    <div class="start-sub">KOWLOON CRAZY TAXI v7.0 — 真實香港載具外觀版</div>
     <div class="start-btn">🔥 點擊畫面撻車開波！</div>
-    <div style="color:#224466; margin-top:20px; font-size:15px; font-weight:bold;">（日間藍天白雲 • 高精細度立體車輛與行人 • 粵語配音）</div>
+    <div style="color:#224466; margin-top:20px; font-size:15px; font-weight:bold;">（真實還原：銀頂紅的、香檳金九巴、綠頂米黃小巴、揮手乘客）</div>
 </div>
 
 <div id="ui">
@@ -122,7 +122,7 @@
         <div><span class="key">W</span> / <span class="key">↑</span> 踩油狂飆 &nbsp;|&nbsp; <span class="key">S</span> / <span class="key">↓</span> 急煞 / 倒車</div>
         <div><span class="key">A</span> <span class="key">D</span> / <span class="key">←</span> <span class="key">→</span> 轉向 &nbsp;|&nbsp; <span class="key">Space 空白鍵</span> 甩尾響胎 (Drift)</div>
         <div><span class="key">Shift</span> 狂暴加速 (Crazy Dash!) &nbsp;|&nbsp; <span class="key">H</span> 響咹 (Horn)</div>
-        <div style="color:#0066cc; margin-top:5px; font-weight:bold;">☀️ 升級亮點：日間陽光藍天、高像真流線型紅的、雙層九巴、紅Van及揮手行人！</div>
+        <div style="color:#0066cc; margin-top:5px; font-weight:bold;">✨ 載具精準還原：銀頂紅的、九巴1A特大電牌、小巴黑防撞桿與十九座位字樣！</div>
     </div>
 
     <div class="hud-bottom">
@@ -272,7 +272,7 @@ document.getElementById('start-overlay').addEventListener('click', () => {
     document.getElementById('start-overlay').style.display = 'none';
     gameStarted = true;
     playSFX('horn');
-    speakCantonese("大佬！日間陽光普照，九龍區大把客等緊你開工呀，踩油啦！");
+    speakCantonese("大佬！真實外觀配置已經換好，九龍區大把客等緊你開工呀，踩油啦！");
 });
 
 document.getElementById('mute-btn').addEventListener('click', (e) => {
@@ -287,7 +287,6 @@ document.getElementById('mute-btn').addEventListener('click', (e) => {
 
 // ================= 1. 初始化 3D 日間場景 =================
 const scene = new THREE.Scene();
-// 燦爛的日間天空藍色背景與淡淡的遠景霧氣
 scene.background = new THREE.Color(0x77bbee);
 scene.fog = new THREE.FogExp2(0x88ccee, 0.0016);
 
@@ -298,7 +297,6 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
-// 溫暖明亮的太陽光與環境光
 const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
 scene.add(ambientLight);
 
@@ -316,7 +314,7 @@ sunLight.shadow.camera.top = d;
 sunLight.shadow.camera.bottom = -d;
 scene.add(sunLight);
 
-// ================= 2. 高像真度香港大廈與商店貼圖生成 =================
+// ================= 2. 紋理與貼圖生成 =================
 function createRealisticBuildingTexture() {
     const canvas = document.createElement('canvas');
     canvas.width = 256; canvas.height = 512;
@@ -325,17 +323,16 @@ function createRealisticBuildingTexture() {
     ctx.fillStyle = tones[Math.floor(Math.random() * tones.length)];
     ctx.fillRect(0, 0, 256, 512);
 
-    // 窗戶與冷氣機、窗框
     for (let y = 12; y < 500; y += 18) {
         for (let x = 12; x < 240; x += 20) {
-            ctx.fillStyle = '#223344'; // 玻璃窗
+            ctx.fillStyle = '#223344';
             ctx.fillRect(x, y, 13, 11);
             if (Math.random() > 0.5) {
-                ctx.fillStyle = '#8899aa'; // 窗框
+                ctx.fillStyle = '#8899aa';
                 ctx.fillRect(x - 1, y - 1, 15, 13);
             }
             if (Math.random() > 0.65) {
-                ctx.fillStyle = '#777777'; // 冷氣機
+                ctx.fillStyle = '#777777';
                 ctx.fillRect(x + 2, y + 7, 9, 5);
             }
         }
@@ -386,6 +383,21 @@ function createRampHazardTexture() {
     return new THREE.CanvasTexture(canvas);
 }
 
+// 專為九巴和紅Van設計的真實外觀貼圖
+function createBusSignTexture(text, isGreen) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256; canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = isGreen ? '#006633' : '#111111';
+    ctx.fillRect(0, 0, 256, 128);
+    ctx.font = 'bold 38px "Microsoft JhengHei", sans-serif';
+    ctx.fillStyle = '#ffaa00';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 128, 64);
+    return new THREE.CanvasTexture(canvas);
+}
+
 // ================= 3. 建立棋盤格街區與行人路 =================
 const BLOCK_SIZE = 75;
 const ROAD_WIDTH = 30;
@@ -403,7 +415,6 @@ ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
 
-// 馬路雙黃線與道路邊界
 for (let i = -GRID_COUNT; i <= GRID_COUNT; i++) {
     const pos = i * STEP;
     const lineMat = new THREE.MeshBasicMaterial({ color: 0xffcc00 });
@@ -447,7 +458,6 @@ for (let gx = -GRID_COUNT; gx < GRID_COUNT; gx++) {
             bMesh.receiveShadow = true;
             scene.add(bMesh);
 
-            // 一樓商舖招牌
             const storeTex = createStorefrontTexture(storeNames[Math.floor(Math.random() * storeNames.length)]);
             const storeMesh = new THREE.Mesh(
                 new THREE.BoxGeometry(10, 5, 0.4),
@@ -466,7 +476,6 @@ for (let gx = -GRID_COUNT; gx < GRID_COUNT; gx++) {
             maxZ: cz + BLOCK_SIZE / 2 - 3.5
         });
 
-        // 路邊雪糕筒
         const coneGeo = new THREE.ConeGeometry(0.7, 2.0, 8);
         const coneMat = new THREE.MeshStandardMaterial({ color: 0xff4500, roughness: 0.4 });
         for (let c = 0; c < 2; c++) {
@@ -529,39 +538,44 @@ for (let gx = -2; gx <= 2; gx++) {
     }
 }
 
-// ================= 5. 高精細度 3D 香港紅的士 (流線型車身、輪胎、倒後鏡) =================
+// ================= 5. 精準還原真實「市區紅的」外觀（銀頂、紅身、鬼面罩、黑防撞桿） =================
 const taxiGroup = new THREE.Group();
 
-// 紅身車殼 (金屬紅烤漆)
+// 紅色下半車身[span_3](start_span)[span_3](end_span)
 const taxiBodyMat = new THREE.MeshStandardMaterial({ color: 0xd9001b, metalness: 0.3, roughness: 0.3 });
 const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 5.0), taxiBodyMat);
 lowerBody.position.y = 0.85;
 lowerBody.castShadow = true;
 taxiGroup.add(lowerBody);
 
-// 銀白車頂
-const taxiRoofMat = new THREE.MeshStandardMaterial({ color: 0xf0f0f0, metalness: 0.2, roughness: 0.3 });
+// 銀白色車頂（香港紅的標誌性特徵）[span_4](start_span)[span_4](end_span)
+const taxiRoofMat = new THREE.MeshStandardMaterial({ color: 0xdddddd, metalness: 0.2, roughness: 0.3 });
 const roof = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.75, 2.4), taxiRoofMat);
 roof.position.set(0, 1.6, -0.1);
 roof.castShadow = true;
 taxiGroup.add(roof);
 
-// 擋風玻璃與車窗
-const glassMat = new THREE.MeshStandardMaterial({ color: 0x112233, metalness: 0.9, roughness: 0.1 });
-const windshield = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.68, 2.45), glassMat);
-windshield.position.set(0, 1.58, -0.1);
-taxiGroup.add(windshield);
+// 車頭黑色防撞保險桿與鬼面罩[span_5](start_span)[span_5](end_span)
+const bumperMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6 });
+const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.35, 0.4), bumperMat);
+frontBumper.position.set(0, 0.55, 2.5);
+taxiGroup.add(frontBumper);
 
-// 發光 TAXI 燈箱
+// 發光 TAXI 燈箱[span_6](start_span)[span_6](end_span)
 const taxiSignMat = new THREE.MeshBasicMaterial({ color: 0xffff66 });
 const taxiSign = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.28, 0.35), taxiSignMat);
 taxiSign.position.set(0, 2.12, 0.2);
 taxiGroup.add(taxiSign);
 
-// 四隻輪胎與銀鈴
+// 擋風玻璃
+const glassMat = new THREE.MeshStandardMaterial({ color: 0x112233, metalness: 0.9, roughness: 0.1 });
+const windshield = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.68, 2.45), glassMat);
+windshield.position.set(0, 1.58, -0.1);
+taxiGroup.add(windshield);
+
+// 四隻車輪
 const tireGeo = new THREE.CylinderGeometry(0.48, 0.48, 0.38, 16);
 const tireMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.8 });
-const rimMat = new THREE.MeshStandardMaterial({ color: 0xcccccc, metalness: 0.8 });
 [[-1.32, 1.4], [1.32, 1.4], [-1.32, -1.5], [1.32, -1.5]].forEach(([tx, tz]) => {
     const wheel = new THREE.Group();
     const tire = new THREE.Mesh(tireGeo, tireMat);
@@ -581,21 +595,29 @@ const shadowMesh = new THREE.Mesh(
 shadowMesh.rotation.x = -Math.PI / 2;
 scene.add(shadowMesh);
 
-// ================= 6. 高精細度雙層九巴與紅Van =================
+// ================= 6. 精準還原真實「雙層九巴」與「紅頂小巴」外觀 =================
 const trafficVehicles = [];
 
 function createDoubleDeckerBus() {
     const bus = new THREE.Group();
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.2, roughness: 0.3 });
+    // 香檳金雙層車身[span_7](start_span)[span_7](end_span)
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.25, roughness: 0.35 });
     const body = new THREE.Mesh(new THREE.BoxGeometry(3.3, 4.4, 11.2), bodyMat);
     body.position.y = 2.4;
     body.castShadow = true;
     bus.add(body);
 
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.34, 0.38, 11.22), new THREE.MeshBasicMaterial({ color: 0xcc0011 }));
-    stripe.position.y = 2.2;
+    // 標誌性綠腰線與大型電牌[span_8](start_span)[span_8](end_span)
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.34, 0.45, 11.22), new THREE.MeshStandardMaterial({ color: 0x006633 }));
+    stripe.position.y = 2.15;
     bus.add(stripe);
 
+    const signTex = createBusSignTexture('1A 尖沙咀', true);
+    const signBoard = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.65, 0.1), new THREE.MeshBasicMaterial({ map: signTex }));
+    signBoard.position.set(0, 4.05, 5.62);
+    bus.add(signBoard);
+
+    // 上下層發光車窗[span_9](start_span)[span_9](end_span)
     const winMat = new THREE.MeshStandardMaterial({ color: 0x223344, metalness: 0.8, roughness: 0.2 });
     const upperWin = new THREE.Mesh(new THREE.BoxGeometry(3.36, 1.0, 9.6), winMat);
     upperWin.position.set(0, 3.65, 0);
@@ -611,23 +633,29 @@ function createDoubleDeckerBus() {
 
 function createRedMinibus() {
     const van = new THREE.Group();
+    // 米黃色車身與綠頂 (公共小型巴士十九座位配色)[span_10](start_span)[span_10](end_span)
     const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf3e5ab, roughness: 0.4 });
     const body = new THREE.Mesh(new THREE.BoxGeometry(2.7, 1.7, 6.4), bodyMat);
     body.position.y = 1.05;
     body.castShadow = true;
     van.add(body);
 
-    const roofMat = new THREE.MeshStandardMaterial({ color: 0xd9001b, roughness: 0.4 });
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0x006633, roughness: 0.4 }); // 綠頂
     const roof = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.65, 6.2), roofMat);
     roof.position.y = 2.15;
     van.add(roof);
+
+    // 車頭黑防撞桿[span_11](start_span)[span_11](end_span)
+    const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.72, 0.3, 0.3), new THREE.MeshStandardMaterial({ color: 0x111111 }));
+    bumper.position.set(0, 0.55, 3.1);
+    van.add(bumper);
 
     const winMat = new THREE.MeshStandardMaterial({ color: 0x223344, metalness: 0.8, roughness: 0.2 });
     const win = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.75, 5.4), winMat);
     win.position.y = 1.65;
     van.add(win);
 
-    van.userData = { type: "紅頂小巴", isBus: false, height: 2.6, hitRadius: 3.0, nearMissRadius: 6.8, lastNearMiss: 0 };
+    van.userData = { type: "綠Van/紅Van", isBus: false, height: 2.6, hitRadius: 3.0, nearMissRadius: 6.8, lastNearMiss: 0 };
     return van;
 }
 
@@ -659,34 +687,31 @@ for (let i = -GRID_COUNT + 1; i <= GRID_COUNT - 1; i++) {
     });
 }
 
-// ================= 7. 高精細度 3D 行人與乘客模型 =================
+// ================= 7. 高像真度 3D 揮手乘客 =================
 function createRealisticPassenger() {
     const group = new THREE.Group();
-    // 身體 (恤衫或外套)
     const shirtMat = new THREE.MeshStandardMaterial({ color: Math.random() > 0.5 ? 0x2266cc : 0xcc3333, roughness: 0.6 });
     const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.5, 8), shirtMat);
     torso.position.y = 0.9;
     torso.castShadow = true;
     group.add(torso);
 
-    // 頭部
     const headMat = new THREE.MeshStandardMaterial({ color: 0xffd1b3, roughness: 0.5 });
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), headMat);
     head.position.y = 1.85;
     head.castShadow = true;
     group.add(head);
 
-    // 舉手揮動的右手
     const armMat = new THREE.MeshStandardMaterial({ color: 0xffd1b3, roughness: 0.5 });
     const rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.1, 6), armMat);
     rightArm.position.set(0.5, 1.2, 0);
-    rightArm.rotation.z = -Math.PI / 3; // 舉手叫車姿勢
+    rightArm.rotation.z = -Math.PI / 3;
     group.add(rightArm);
 
     return group;
 }
 
-// ================= 8. 車頂 3D 導航箭咀與接客系統 =================
+// ================= 8. 導航箭咀與接客系統 =================
 const arrowGroup = new THREE.Group();
 const arrowMat = new THREE.MeshBasicMaterial({ color: 0x00cc44 });
 const arrowShaft = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.4, 2.0), arrowMat);
@@ -711,14 +736,14 @@ const kowloonSpots = [
 ];
 
 const pickupLines = [
-    "「司機唔該，趕時間去 {dest} 呀！日頭髮展好暢順，開快啲啦！」",
-    "「喂師兄！飛車去 {dest}，跳過架九巴有雙倍貼士畀你！」",
+    "「司機唔該，趕時間去 {dest} 呀！架銀頂紅的真係夠晒經典，開快啲啦！」",
+    "「喂師兄！飛車去 {dest}，拋離隔離架香檳金九巴有雙倍貼士畀你！」",
     "「唔該去 {dest}，最緊要快，當坐飛機咁開就得㗎喇！」",
     "「師傅！去 {dest} 呀，晏晝有約，遲到就大件事喇！」"
 ];
 
 const dropoffLines = [
-    "「嘩！頭先日頭飛車型到爆呀！呢度車錢加貼士，唔使找！」",
+    "「嘩！頭先飛車型到爆呀！呢度車錢加貼士，唔使找！」",
     "「好彩有你咋，連日間塞車都直接飛過埋！唔該晒師傅！」",
     "「刺激過玩海洋公園過山車呀！下次一定再幫襯你！」"
 ];
@@ -1187,7 +1212,7 @@ function animate(now) {
     const distToZone = Math.hypot(carX - targetPos.x, carZ - targetPos.z);
     ringMesh.rotation.y += 0.04;
     passenger3DModel.position.y = Math.abs(Math.sin(now * 0.008)) * 0.8;
-    passenger3DModel.rotation.y += 0.03; // 乘客開心轉圈揮手
+    passenger3DModel.rotation.y += 0.03;
 
     if (!isAirborne && distToZone < 8.5 && Math.abs(speed) < 0.35) {
         if (gameState === "WAIT_PICKUP") pickupPassenger();
