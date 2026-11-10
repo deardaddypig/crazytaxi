@@ -1,0 +1,1225 @@
+<html lang="zh-HK">
+<head>
+
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<meta name="googlebot" content="noindex, nofollow, noai">
+<meta name="GPTBot" content="noindex, nofollow">
+<meta name="ChatGPT-User" content="noindex, nofollow">
+<meta name="ClaudeBot" content="noindex, nofollow">
+<meta name="PerplexityBot" content="noindex, nofollow">
+
+<script>
+  // 禁右鍵
+  document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+
+  // 禁F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U, Ctrl+S
+  document.addEventListener('keydown', function(e) {
+    if (
+      e.key === 'F12' || 
+      (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j')) ||
+      (e.ctrlKey && (e.key === 'U' || e.key === 'u' || e.key === 'S' || e.key === 's'))
+    ) {
+      e.preventDefault();
+      return false;
+    }
+  });
+</script>
+
+    <meta charset="UTF-8">
+    <title>九龍狂飆的士 v6.0 - 陽光日間高像真度版</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #88ccee; font-family: 'Microsoft JhengHei', 'Heiti TC', sans-serif; user-select: none; }
+        #ui { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        
+        /* 街機啟動解鎖音效畫面 */
+        #start-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, rgba(200,230,255,0.95) 0%, rgba(40,120,180,0.98) 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 999; pointer-events: auto; cursor: pointer;
+        }
+        .start-title { font-size: 64px; font-weight: 900; color: #ff3300; text-shadow: 0 0 20px rgba(255,255,255,0.8), 3px 3px 0 #000; letter-spacing: 3px; margin-bottom: 10px; }
+        .start-sub { font-size: 22px; color: #003366; margin-bottom: 35px; font-weight: bold; }
+        .start-btn {
+            background: linear-gradient(180deg, #ffcc00, #ff6600); border: 4px solid #fff; border-radius: 50px;
+            padding: 18px 50px; font-size: 32px; font-weight: 900; color: #fff;
+            box-shadow: 0 0 30px rgba(255, 150, 0, 0.9); animation: pulseBtn 1s infinite alternate;
+        }
+        @keyframes pulseBtn { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+        /* 頂部資訊列 */
+        .hud-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 20px 40px; }
+        .box { background: rgba(255, 255, 255, 0.88); border: 3px solid #ff6600; border-radius: 10px; padding: 10px 25px; color: #111; box-shadow: 0 0 15px rgba(255, 102, 0, 0.4); }
+        .cash { font-size: 32px; font-weight: 900; color: #009933; text-shadow: 0 0 8px rgba(0,153,51,0.4); }
+        .timer-box { text-align: center; border-color: #cc0000; }
+        .timer { font-size: 48px; font-weight: 900; color: #cc0000; text-shadow: 0 0 10px rgba(204,0,0,0.4); }
+        
+        /* 右上角雷達 */
+        .right-panel { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+        .minimap-wrap { position: relative; width: 200px; height: 200px; border-radius: 50%; border: 4px solid #0099ff; box-shadow: 0 0 22px rgba(0, 153, 255, 0.6), inset 0 0 20px rgba(0, 153, 255, 0.3); background: rgba(20, 40, 70, 0.9); overflow: hidden; }
+        #minimap { width: 100%; height: 100%; display: block; }
+        .minimap-label { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); background: rgba(0, 0, 0, 0.8); color: #00ffff; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 10px; border: 1px solid #00ffff; white-space: nowrap; }
+        #mute-btn { pointer-events: auto; cursor: pointer; background: rgba(255,255,255,0.9); color: #0066cc; border: 2px solid #0066cc; border-radius: 8px; padding: 6px 14px; font-size: 14px; font-weight: bold; }
+
+        /* 速度錶與離地高度 */
+        .hud-bottom { position: absolute; bottom: 25px; right: 40px; text-align: right; }
+        .air-meter { font-size: 26px; font-weight: 900; color: #cc00cc; text-shadow: 0 0 12px #cc00cc; display: none; margin-bottom: 5px; }
+        .speed { font-size: 54px; font-weight: 900; font-style: italic; color: #0044ff; text-shadow: 0 0 15px rgba(0,68,255,0.5); }
+        .speed span { font-size: 22px; }
+        
+        /* 乘客對白框 */
+        #dialog { position: absolute; bottom: 35px; left: 50%; transform: translateX(-50%); background: rgba(220, 20, 20, 0.95); border: 3px solid #fff; border-radius: 12px; padding: 14px 32px; color: #fff; font-size: 22px; font-weight: bold; box-shadow: 0 10px 25px rgba(0,0,0,0.4); display: none; text-align: center; white-space: nowrap; }
+        
+        /* 中央提示字 */
+        #center-msg { position: absolute; top: 25%; left: 50%; transform: translate(-50%, -50%); font-size: 48px; font-weight: 900; color: #ffcc00; text-shadow: 0 0 20px #ff0000, 3px 3px 0 #000; display: none; text-align: center; white-space: nowrap; }
+
+        /* 特技提示 */
+        #combo-msg { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) scale(1); font-size: 36px; font-weight: 900; font-style: italic; color: #0099ff; text-shadow: 0 0 15px rgba(0,153,255,0.6), 2px 2px 0 #000; display: none; text-align: center; transition: transform 0.1s; white-space: nowrap; }
+
+        /* 操作說明 */
+        .controls { position: absolute; bottom: 25px; left: 30px; background: rgba(255,255,255,0.88); padding: 15px 20px; border-radius: 8px; color: #222; border-left: 5px solid #ff6600; font-size: 15px; line-height: 1.7; box-shadow: 0 0 15px rgba(0,0,0,0.2); }
+        .key { background: #ddd; padding: 2px 8px; border-radius: 4px; border: 1px solid #999; color: #cc0000; font-weight: bold; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+<div id="start-overlay">
+    <div class="start-title">🚕 九龍狂飆的士</div>
+    <div class="start-sub">KOWLOON CRAZY TAXI v6.0 — 陽光日間高像真度版</div>
+    <div class="start-btn">🔥 點擊畫面撻車開波！</div>
+    <div style="color:#224466; margin-top:20px; font-size:15px; font-weight:bold;">（日間藍天白雲 • 高精細度立體車輛與行人 • 粵語配音）</div>
+</div>
+
+<div id="ui">
+    <div class="hud-top">
+        <div class="box">
+            <div style="font-size: 14px; color: #666;">今日營業額 + 特技貼士 (HK$)</div>
+            <div class="cash" id="cash">$0</div>
+        </div>
+        <div class="box timer-box">
+            <div style="font-size: 14px; color: #990000;">剩餘時間 (TIME)</div>
+            <div class="timer" id="timer">90.0</div>
+        </div>
+        <div class="right-panel">
+            <div class="box">
+                <div style="font-size: 14px; color: #666;">車頭大箭咀 & 雷達目標</div>
+                <div style="font-size: 22px; font-weight: bold; color: #cc6600;" id="status">尋找閃爍紅點乘客！</div>
+            </div>
+            <div class="minimap-wrap">
+                <canvas id="minimap" width="200" height="200"></canvas>
+                <div class="minimap-label">🔴 閃爍紅點: 目標 ｜ 🟦 跳台</div>
+            </div>
+            <button id="mute-btn">🔊 音效與廣東話語音：開啟</button>
+        </div>
+    </div>
+
+    <div id="center-msg">CRAZY TAXI!</div>
+    <div id="combo-msg">🚀 飛車特技 CRAZY JUMP！ +$100</div>
+    <div id="dialog">「司機唔該，趕時間去朗豪坊呀！」</div>
+
+    <div class="controls">
+        <div><span class="key">W</span> / <span class="key">↑</span> 踩油狂飆 &nbsp;|&nbsp; <span class="key">S</span> / <span class="key">↓</span> 急煞 / 倒車</div>
+        <div><span class="key">A</span> <span class="key">D</span> / <span class="key">←</span> <span class="key">→</span> 轉向 &nbsp;|&nbsp; <span class="key">Space 空白鍵</span> 甩尾響胎 (Drift)</div>
+        <div><span class="key">Shift</span> 狂暴加速 (Crazy Dash!) &nbsp;|&nbsp; <span class="key">H</span> 響咹 (Horn)</div>
+        <div style="color:#0066cc; margin-top:5px; font-weight:bold;">☀️ 升級亮點：日間陽光藍天、高像真流線型紅的、雙層九巴、紅Van及揮手行人！</div>
+    </div>
+
+    <div class="hud-bottom">
+        <div class="air-meter" id="air-meter">✈️ 凌空飛躍中！高度: 0.0m</div>
+        <div class="speed"><span id="speed-num">0</span> <span>KM/H</span></div>
+    </div>
+</div>
+
+<script>
+// ================= 0. Web Audio API 與廣東話語音 =================
+let audioCtx = null;
+let engineOsc = null, engineGain = null;
+let skidGain = null, skidFilter = null;
+let soundEnabled = true;
+let gameStarted = false;
+
+function initAudioSystem() {
+    if (audioCtx) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioContextClass();
+
+    engineOsc = audioCtx.createOscillator();
+    const engineFilter = audioCtx.createBiquadFilter();
+    engineGain = audioCtx.createGain();
+
+    engineOsc.type = 'sawtooth';
+    engineOsc.frequency.value = 55;
+    engineFilter.type = 'lowpass';
+    engineFilter.frequency.value = 280;
+    engineGain.gain.value = 0.12;
+
+    engineOsc.connect(engineFilter);
+    engineFilter.connect(engineGain);
+    engineGain.connect(audioCtx.destination);
+    engineOsc.start();
+
+    const bufferSize = audioCtx.sampleRate * 2;
+    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+
+    const whiteNoise = audioCtx.createBufferSource();
+    whiteNoise.buffer = noiseBuffer;
+    whiteNoise.loop = true;
+
+    skidFilter = audioCtx.createBiquadFilter();
+    skidFilter.type = 'bandpass';
+    skidFilter.frequency.value = 1150;
+    skidFilter.Q.value = 4.5;
+
+    skidGain = audioCtx.createGain();
+    skidGain.gain.value = 0.0;
+
+    whiteNoise.connect(skidFilter);
+    skidFilter.connect(skidGain);
+    skidGain.connect(audioCtx.destination);
+    whiteNoise.start();
+}
+
+function playSFX(type) {
+    if (!audioCtx || !soundEnabled) return;
+    const now = audioCtx.currentTime;
+
+    if (type === 'pickup') {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.09);
+        osc.frequency.setValueAtTime(783.99, now + 0.18);
+        g.gain.setValueAtTime(0.25, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.45);
+    } else if (type === 'cash') {
+        [1046.5, 1318.5, 1567.98, 2093.0].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+            g.gain.setValueAtTime(0.28, now + idx * 0.07);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.35);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(now + idx * 0.07); osc.stop(now + idx * 0.07 + 0.35);
+        });
+    } else if (type === 'jump') {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.65);
+        g.gain.setValueAtTime(0.22, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.7);
+    } else if (type === 'nearmiss') {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(1200, now + 0.18);
+        g.gain.setValueAtTime(0.16, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.22);
+    } else if (type === 'crash') {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(130, now);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.35);
+        g.gain.setValueAtTime(0.35, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.38);
+    } else if (type === 'horn') {
+        [410, 515].forEach(freq => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.15, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.28);
+        });
+    }
+}
+
+function speakCantonese(text) {
+    if (!soundEnabled || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const cleanText = text.replace(/[「」]/g, '');
+    const utter = new SpeechSynthesisUtterance(cleanText);
+    utter.lang = 'zh-HK';
+    utter.rate = 1.18;
+    utter.pitch = 1.05;
+    const voices = window.speechSynthesis.getVoices();
+    const hkVoice = voices.find(v => v.lang.includes('HK') || v.lang.includes('hk') || v.name.includes('Cantonese'));
+    if (hkVoice) utter.voice = hkVoice;
+    window.speechSynthesis.speak(utter);
+}
+
+document.getElementById('start-overlay').addEventListener('click', () => {
+    initAudioSystem();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    document.getElementById('start-overlay').style.display = 'none';
+    gameStarted = true;
+    playSFX('horn');
+    speakCantonese("大佬！日間陽光普照，九龍區大把客等緊你開工呀，踩油啦！");
+});
+
+document.getElementById('mute-btn').addEventListener('click', (e) => {
+    soundEnabled = !soundEnabled;
+    e.target.innerText = soundEnabled ? "🔊 音效與廣東話語音：開啟" : "🔇 音效與廣東話語音：靜音";
+    if (!soundEnabled && engineGain && skidGain) {
+        engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+        skidGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+        window.speechSynthesis.cancel();
+    }
+});
+
+// ================= 1. 初始化 3D 日間場景 =================
+const scene = new THREE.Scene();
+// 燦爛的日間天空藍色背景與淡淡的遠景霧氣
+scene.background = new THREE.Color(0x77bbee);
+scene.fog = new THREE.FogExp2(0x88ccee, 0.0016);
+
+const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+// 溫暖明亮的太陽光與環境光
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+scene.add(ambientLight);
+
+const sunLight = new THREE.DirectionalLight(0xffffee, 1.2);
+sunLight.position.set(200, 400, 150);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.width = 2048;
+sunLight.shadow.mapSize.height = 2048;
+sunLight.shadow.camera.near = 0.5;
+sunLight.shadow.camera.far = 1000;
+const d = 250;
+sunLight.shadow.camera.left = -d;
+sunLight.shadow.camera.right = d;
+sunLight.shadow.camera.top = d;
+sunLight.shadow.camera.bottom = -d;
+scene.add(sunLight);
+
+// ================= 2. 高像真度香港大廈與商店貼圖生成 =================
+function createRealisticBuildingTexture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256; canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    const tones = ['#d0d5dc', '#c5cbd3', '#b8c0cc', '#e2e7ef'];
+    ctx.fillStyle = tones[Math.floor(Math.random() * tones.length)];
+    ctx.fillRect(0, 0, 256, 512);
+
+    // 窗戶與冷氣機、窗框
+    for (let y = 12; y < 500; y += 18) {
+        for (let x = 12; x < 240; x += 20) {
+            ctx.fillStyle = '#223344'; // 玻璃窗
+            ctx.fillRect(x, y, 13, 11);
+            if (Math.random() > 0.5) {
+                ctx.fillStyle = '#8899aa'; // 窗框
+                ctx.fillRect(x - 1, y - 1, 15, 13);
+            }
+            if (Math.random() > 0.65) {
+                ctx.fillStyle = '#777777'; // 冷氣機
+                ctx.fillRect(x + 2, y + 7, 9, 5);
+            }
+        }
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+}
+
+function createStorefrontTexture(storeName) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256; canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#eeeeee';
+    ctx.fillRect(0, 0, 256, 128);
+    ctx.fillStyle = '#cc0000';
+    ctx.fillRect(0, 0, 256, 25);
+    ctx.font = 'bold 22px "Microsoft JhengHei", sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('香港地道 ' + storeName, 128, 13);
+
+    ctx.fillStyle = '#112233';
+    ctx.fillRect(15, 35, 226, 85);
+    ctx.fillStyle = '#ffaa00';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText(storeName, 128, 78);
+    return new THREE.CanvasTexture(canvas);
+}
+
+function createRampHazardTexture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256; canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#333338';
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = '#ffcc00';
+    for (let i = -256; i < 512; i += 32) {
+        ctx.beginPath();
+        ctx.moveTo(0, i); ctx.lineTo(45, i + 45); ctx.lineTo(45, i + 62); ctx.lineTo(0, i + 17);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(211, i); ctx.lineTo(256, i + 45); ctx.lineTo(256, i + 62); ctx.lineTo(211, i + 17);
+        ctx.fill();
+    }
+    return new THREE.CanvasTexture(canvas);
+}
+
+// ================= 3. 建立棋盤格街區與行人路 =================
+const BLOCK_SIZE = 75;
+const ROAD_WIDTH = 30;
+const STEP = BLOCK_SIZE + ROAD_WIDTH;
+const GRID_COUNT = 4;
+const buildingColliders = [];
+const cones = [];
+const ramps = [];
+
+const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(2000, 2000),
+    new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.85 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// 馬路雙黃線與道路邊界
+for (let i = -GRID_COUNT; i <= GRID_COUNT; i++) {
+    const pos = i * STEP;
+    const lineMat = new THREE.MeshBasicMaterial({ color: 0xffcc00 });
+    const lineH = new THREE.Mesh(new THREE.PlaneGeometry(1200, 0.6), lineMat);
+    lineH.rotation.x = -Math.PI / 2;
+    lineH.position.set(0, 0.05, pos);
+    scene.add(lineH);
+
+    const lineV = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1200), lineMat);
+    lineV.rotation.x = -Math.PI / 2;
+    lineV.position.set(pos, 0.05, 0);
+    scene.add(lineV);
+}
+
+const storeNames = ['茶餐廳', '藥房', '燒味專家', '辦館士多', '海味參茸', '涼茶舖', '通訊百貨'];
+const buildingTextures = [createRealisticBuildingTexture(), createRealisticBuildingTexture(), createRealisticBuildingTexture()];
+
+for (let gx = -GRID_COUNT; gx < GRID_COUNT; gx++) {
+    for (let gz = -GRID_COUNT; gz < GRID_COUNT; gz++) {
+        const cx = gx * STEP + STEP / 2;
+        const cz = gz * STEP + STEP / 2;
+
+        const sidewalk = new THREE.Mesh(
+            new THREE.BoxGeometry(BLOCK_SIZE, 0.6, BLOCK_SIZE),
+            new THREE.MeshStandardMaterial({ color: 0x888a90, roughness: 0.6 })
+        );
+        sidewalk.position.set(cx, 0.3, cz);
+        sidewalk.receiveShadow = true;
+        scene.add(sidewalk);
+
+        const subOffsets = [[-17, -17], [17, -17], [-17, 17], [17, 17]];
+        subOffsets.forEach(([ox, oz]) => {
+            const bW = 30, bD = 30, bH = 50 + Math.random() * 90;
+            const tex = buildingTextures[Math.floor(Math.random() * buildingTextures.length)];
+            const bMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(bW, bH, bD),
+                new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 })
+            );
+            bMesh.position.set(cx + ox, bH / 2 + 0.6, cz + oz);
+            bMesh.castShadow = true;
+            bMesh.receiveShadow = true;
+            scene.add(bMesh);
+
+            // 一樓商舖招牌
+            const storeTex = createStorefrontTexture(storeNames[Math.floor(Math.random() * storeNames.length)]);
+            const storeMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(10, 5, 0.4),
+                new THREE.MeshBasicMaterial({ map: storeTex })
+            );
+            const dirX = ox > 0 ? 1 : -1;
+            storeMesh.position.set(cx + ox + dirX * (bW / 2 + 0.2), 4.5, cz + oz);
+            scene.add(storeMesh);
+        });
+
+        buildingColliders.push({
+            cx, cz, size: BLOCK_SIZE - 7,
+            minX: cx - BLOCK_SIZE / 2 + 3.5,
+            maxX: cx + BLOCK_SIZE / 2 - 3.5,
+            minZ: cz - BLOCK_SIZE / 2 + 3.5,
+            maxZ: cz + BLOCK_SIZE / 2 - 3.5
+        });
+
+        // 路邊雪糕筒
+        const coneGeo = new THREE.ConeGeometry(0.7, 2.0, 8);
+        const coneMat = new THREE.MeshStandardMaterial({ color: 0xff4500, roughness: 0.4 });
+        for (let c = 0; c < 2; c++) {
+            const cone = new THREE.Mesh(coneGeo, coneMat);
+            cone.position.set(cx + (BLOCK_SIZE / 2 + 1) * (Math.random() > 0.5 ? 1 : -1), 1.0, cz + (Math.random() - 0.5) * 40);
+            cone.castShadow = true;
+            cone.userData = { vx: 0, vy: 0, vz: 0 };
+            scene.add(cone);
+            cones.push(cone);
+        }
+    }
+}
+
+// ================= 4. 工程斜坡跳台 =================
+const rampTex = createRampHazardTexture();
+const rampSlopeMat = new THREE.MeshStandardMaterial({ map: rampTex, roughness: 0.4 });
+const rampSideMat = new THREE.MeshStandardMaterial({ color: 0xff8800, roughness: 0.5 });
+const beaconGeo = new THREE.SphereGeometry(0.45, 8, 8);
+const beaconMat = new THREE.MeshBasicMaterial({ color: 0xffff00 });
+
+function createConstructionRamp(x, z, dirAngle) {
+    const group = new THREE.Group();
+    const rampW = 9.0, rampL = 13.0, rampH = 3.5;
+
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(rampW, 0.4, rampL), rampSlopeMat);
+    deck.rotation.x = Math.atan2(rampH, rampL);
+    deck.position.set(0, rampH / 2, 0);
+    deck.castShadow = true;
+    group.add(deck);
+
+    [-rampW / 2 + 0.4, rampW / 2 - 0.4].forEach(sx => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.6, rampH, 1.2), rampSideMat);
+        pillar.position.set(sx, rampH / 2, rampL / 2 - 1.0);
+        pillar.castShadow = true;
+        group.add(pillar);
+
+        const beacon = new THREE.Mesh(beaconGeo, beaconMat);
+        beacon.position.set(sx, rampH + 0.5, rampL / 2 - 1.0);
+        group.add(beacon);
+    });
+
+    group.position.set(x, 0, z);
+    group.rotation.y = dirAngle;
+    scene.add(group);
+
+    ramps.push({ x, z, dirAngle, width: rampW, length: rampL, height: rampH });
+}
+
+createConstructionRamp(0, 28, 0);
+for (let gx = -2; gx <= 2; gx++) {
+    for (let gz = -2; gz <= 2; gz++) {
+        if (gx === 0 && gz === 0) continue;
+        const ix = gx * STEP;
+        const iz = gz * STEP;
+        if ((gx + gz) % 2 === 0) {
+            createConstructionRamp(ix, iz - 22, 0);
+        } else {
+            createConstructionRamp(ix - 22, iz, Math.PI / 2);
+        }
+    }
+}
+
+// ================= 5. 高精細度 3D 香港紅的士 (流線型車身、輪胎、倒後鏡) =================
+const taxiGroup = new THREE.Group();
+
+// 紅身車殼 (金屬紅烤漆)
+const taxiBodyMat = new THREE.MeshStandardMaterial({ color: 0xd9001b, metalness: 0.3, roughness: 0.3 });
+const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 5.0), taxiBodyMat);
+lowerBody.position.y = 0.85;
+lowerBody.castShadow = true;
+taxiGroup.add(lowerBody);
+
+// 銀白車頂
+const taxiRoofMat = new THREE.MeshStandardMaterial({ color: 0xf0f0f0, metalness: 0.2, roughness: 0.3 });
+const roof = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.75, 2.4), taxiRoofMat);
+roof.position.set(0, 1.6, -0.1);
+roof.castShadow = true;
+taxiGroup.add(roof);
+
+// 擋風玻璃與車窗
+const glassMat = new THREE.MeshStandardMaterial({ color: 0x112233, metalness: 0.9, roughness: 0.1 });
+const windshield = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.68, 2.45), glassMat);
+windshield.position.set(0, 1.58, -0.1);
+taxiGroup.add(windshield);
+
+// 發光 TAXI 燈箱
+const taxiSignMat = new THREE.MeshBasicMaterial({ color: 0xffff66 });
+const taxiSign = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.28, 0.35), taxiSignMat);
+taxiSign.position.set(0, 2.12, 0.2);
+taxiGroup.add(taxiSign);
+
+// 四隻輪胎與銀鈴
+const tireGeo = new THREE.CylinderGeometry(0.48, 0.48, 0.38, 16);
+const tireMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.8 });
+const rimMat = new THREE.MeshStandardMaterial({ color: 0xcccccc, metalness: 0.8 });
+[[-1.32, 1.4], [1.32, 1.4], [-1.32, -1.5], [1.32, -1.5]].forEach(([tx, tz]) => {
+    const wheel = new THREE.Group();
+    const tire = new THREE.Mesh(tireGeo, tireMat);
+    tire.rotation.z = Math.PI / 2;
+    tire.castShadow = true;
+    wheel.add(tire);
+    wheel.position.set(tx, 0.48, tz);
+    taxiGroup.add(wheel);
+});
+
+scene.add(taxiGroup);
+
+const shadowMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.0, 5.6),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4 })
+);
+shadowMesh.rotation.x = -Math.PI / 2;
+scene.add(shadowMesh);
+
+// ================= 6. 高精細度雙層九巴與紅Van =================
+const trafficVehicles = [];
+
+function createDoubleDeckerBus() {
+    const bus = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.2, roughness: 0.3 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(3.3, 4.4, 11.2), bodyMat);
+    body.position.y = 2.4;
+    body.castShadow = true;
+    bus.add(body);
+
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.34, 0.38, 11.22), new THREE.MeshBasicMaterial({ color: 0xcc0011 }));
+    stripe.position.y = 2.2;
+    bus.add(stripe);
+
+    const winMat = new THREE.MeshStandardMaterial({ color: 0x223344, metalness: 0.8, roughness: 0.2 });
+    const upperWin = new THREE.Mesh(new THREE.BoxGeometry(3.36, 1.0, 9.6), winMat);
+    upperWin.position.set(0, 3.65, 0);
+    bus.add(upperWin);
+
+    const lowerWin = new THREE.Mesh(new THREE.BoxGeometry(3.36, 1.0, 8.6), winMat);
+    lowerWin.position.set(0, 1.4, -0.3);
+    bus.add(lowerWin);
+
+    bus.userData = { type: "雙層九巴", isBus: true, height: 4.5, hitRadius: 4.3, nearMissRadius: 8.2, lastNearMiss: 0 };
+    return bus;
+}
+
+function createRedMinibus() {
+    const van = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf3e5ab, roughness: 0.4 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.7, 1.7, 6.4), bodyMat);
+    body.position.y = 1.05;
+    body.castShadow = true;
+    van.add(body);
+
+    const roofMat = new THREE.MeshStandardMaterial({ color: 0xd9001b, roughness: 0.4 });
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.65, 6.2), roofMat);
+    roof.position.y = 2.15;
+    van.add(roof);
+
+    const winMat = new THREE.MeshStandardMaterial({ color: 0x223344, metalness: 0.8, roughness: 0.2 });
+    const win = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.75, 5.4), winMat);
+    win.position.y = 1.65;
+    van.add(win);
+
+    van.userData = { type: "紅頂小巴", isBus: false, height: 2.6, hitRadius: 3.0, nearMissRadius: 6.8, lastNearMiss: 0 };
+    return van;
+}
+
+for (let i = -GRID_COUNT + 1; i <= GRID_COUNT - 1; i++) {
+    const roadCoord = i * STEP;
+    [-1, 1].forEach(dir => {
+        const laneOffset = dir * 6.5;
+        for (let k = 0; k < 2; k++) {
+            const isBus = Math.random() > 0.45;
+            const vehicle = isBus ? createDoubleDeckerBus() : createRedMinibus();
+            const isZAxis = (Math.abs(i) + k) % 2 === 0;
+            const startPos = (Math.random() - 0.5) * 650;
+            const vSpeed = (isBus ? 0.55 : 0.95) + Math.random() * 0.25;
+
+            if (isZAxis) {
+                vehicle.position.set(roadCoord + laneOffset, 0, startPos);
+                vehicle.rotation.y = dir > 0 ? 0 : Math.PI;
+                vehicle.userData.vx = 0;
+                vehicle.userData.vz = dir * vSpeed;
+            } else {
+                vehicle.position.set(startPos, 0, roadCoord + laneOffset);
+                vehicle.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+                vehicle.userData.vx = dir * vSpeed;
+                vehicle.userData.vz = 0;
+            }
+            scene.add(vehicle);
+            trafficVehicles.push(vehicle);
+        }
+    });
+}
+
+// ================= 7. 高精細度 3D 行人與乘客模型 =================
+function createRealisticPassenger() {
+    const group = new THREE.Group();
+    // 身體 (恤衫或外套)
+    const shirtMat = new THREE.MeshStandardMaterial({ color: Math.random() > 0.5 ? 0x2266cc : 0xcc3333, roughness: 0.6 });
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.5, 8), shirtMat);
+    torso.position.y = 0.9;
+    torso.castShadow = true;
+    group.add(torso);
+
+    // 頭部
+    const headMat = new THREE.MeshStandardMaterial({ color: 0xffd1b3, roughness: 0.5 });
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), headMat);
+    head.position.y = 1.85;
+    head.castShadow = true;
+    group.add(head);
+
+    // 舉手揮動的右手
+    const armMat = new THREE.MeshStandardMaterial({ color: 0xffd1b3, roughness: 0.5 });
+    const rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.1, 6), armMat);
+    rightArm.position.set(0.5, 1.2, 0);
+    rightArm.rotation.z = -Math.PI / 3; // 舉手叫車姿勢
+    group.add(rightArm);
+
+    return group;
+}
+
+// ================= 8. 車頂 3D 導航箭咀與接客系統 =================
+const arrowGroup = new THREE.Group();
+const arrowMat = new THREE.MeshBasicMaterial({ color: 0x00cc44 });
+const arrowShaft = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.4, 2.0), arrowMat);
+arrowShaft.position.z = -0.6;
+const arrowHead = new THREE.Mesh(new THREE.ConeGeometry(1.3, 1.6, 4), arrowMat);
+arrowHead.rotation.x = Math.PI / 2;
+arrowHead.rotation.z = Math.PI / 4;
+arrowHead.position.z = 1.0;
+arrowGroup.add(arrowShaft);
+arrowGroup.add(arrowHead);
+scene.add(arrowGroup);
+
+const kowloonSpots = [
+    { name: "旺角朗豪坊", x: 0, z: -STEP },
+    { name: "尖沙咀天星碼頭", x: -STEP * 2, z: -STEP * 3 },
+    { name: "深水埗黃金電腦商場", x: STEP * 2, z: STEP * 2 },
+    { name: "油麻地果欄", x: -STEP, z: STEP },
+    { name: "佐敦廟街夜市", x: -STEP * 2, z: 0 },
+    { name: "紅磡體育館", x: STEP * 3, z: -STEP * 2 },
+    { name: "旺角先達廣場", x: STEP, z: -STEP },
+    { name: "尖東海傍", x: 0, z: -STEP * 3 }
+];
+
+const pickupLines = [
+    "「司機唔該，趕時間去 {dest} 呀！日頭髮展好暢順，開快啲啦！」",
+    "「喂師兄！飛車去 {dest}，跳過架九巴有雙倍貼士畀你！」",
+    "「唔該去 {dest}，最緊要快，當坐飛機咁開就得㗎喇！」",
+    "「師傅！去 {dest} 呀，晏晝有約，遲到就大件事喇！」"
+];
+
+const dropoffLines = [
+    "「嘩！頭先日頭飛車型到爆呀！呢度車錢加貼士，唔使找！」",
+    "「好彩有你咋，連日間塞車都直接飛過埋！唔該晒師傅！」",
+    "「刺激過玩海洋公園過山車呀！下次一定再幫襯你！」"
+];
+
+let gameState = "WAIT_PICKUP";
+let targetPos = new THREE.Vector3();
+let totalCash = 0;
+let timeLeft = 90.0;
+let rideDistance = 0;
+let nearMissCombo = 0;
+let lastComboTime = 0;
+
+const zoneGroup = new THREE.Group();
+const ringMat = new THREE.MeshBasicMaterial({ color: 0x00cc44, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+const ringMesh = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 12, 24, 1, true), ringMat);
+ringMesh.position.y = 6;
+zoneGroup.add(ringMesh);
+
+const passenger3DModel = createRealisticPassenger();
+zoneGroup.add(passenger3DModel);
+scene.add(zoneGroup);
+
+function showCenterMsg(text, color = '#ffcc00') {
+    const el = document.getElementById('center-msg');
+    el.style.color = color;
+    el.innerText = text;
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 2000);
+}
+
+let comboTimeout = null;
+function showComboMsg(text, color = '#0066cc') {
+    const el = document.getElementById('combo-msg');
+    el.style.color = color;
+    el.innerText = text;
+    el.style.display = 'block';
+    el.style.transform = 'translate(-50%, -50%) scale(1.3)';
+    setTimeout(() => { el.style.transform = 'translate(-50%, -50%) scale(1)'; }, 120);
+    if (comboTimeout) clearTimeout(comboTimeout);
+    comboTimeout = setTimeout(() => { el.style.display = 'none'; }, 2200);
+}
+
+function showDialog(text) {
+    const el = document.getElementById('dialog');
+    el.innerText = text;
+    el.style.display = 'block';
+    speakCantonese(text);
+}
+
+function spawnPassenger() {
+    gameState = "WAIT_PICKUP";
+    const spot = kowloonSpots[Math.floor(Math.random() * kowloonSpots.length)];
+    targetPos.set(spot.x + 12, 0, spot.z + 12);
+    zoneGroup.position.copy(targetPos);
+    ringMat.color.setHex(0x00cc44);
+    passenger3DModel.visible = true;
+    document.getElementById('status').innerText = "接客點：" + spot.name;
+    document.getElementById('status').style.color = "#009933";
+}
+
+function pickupPassenger() {
+    gameState = "IN_TRANSIT";
+    passenger3DModel.visible = false;
+    playSFX('pickup');
+
+    let nextSpot;
+    do {
+        nextSpot = kowloonSpots[Math.floor(Math.random() * kowloonSpots.length)];
+    } while (targetPos.distanceTo(new THREE.Vector3(nextSpot.x, 0, nextSpot.z)) < 120);
+
+    const oldPos = targetPos.clone();
+    targetPos.set(nextSpot.x - 12, 0, nextSpot.z - 12);
+    rideDistance = oldPos.distanceTo(targetPos);
+
+    zoneGroup.position.copy(targetPos);
+    ringMat.color.setHex(0xff9900);
+    timeLeft = Math.min(99, timeLeft + 15);
+
+    const line = pickupLines[Math.floor(Math.random() * pickupLines.length)].replace('{dest}', nextSpot.name);
+    showDialog(line);
+    showCenterMsg("客人上車！踩油去 " + nextSpot.name + "！", "#009933");
+    document.getElementById('status').innerText = "目的地：" + nextSpot.name;
+    document.getElementById('status').style.color = "#cc6600";
+}
+
+function dropoffPassenger() {
+    const fare = Math.floor(29 + (rideDistance * 0.45));
+    totalCash += fare;
+    document.getElementById('cash').innerText = "$" + totalCash;
+    playSFX('cash');
+    
+    const line = dropoffLines[Math.floor(Math.random() * dropoffLines.length)];
+    showDialog(line);
+    showCenterMsg("正呀！收車資 HK$" + fare + "！", "#ffcc00");
+
+    setTimeout(() => { document.getElementById('dialog').style.display = 'none'; }, 3500);
+    spawnPassenger();
+}
+
+spawnPassenger();
+
+// ================= 9. 街機物理與操作 =================
+const keys = {};
+window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (e.code === 'KeyH') playSFX('horn');
+});
+window.addEventListener('keyup', e => keys[e.code] = false);
+
+let carX = 0, carY = 0, carZ = 0;
+let carVY = 0;
+let isAirborne = false;
+let jumpStartPos = new THREE.Vector2();
+let jumpedOverBus = false;
+
+let carAngle = 0, moveAngle = 0, speed = 0;
+const MAX_SPEED = 2.45;
+const CRAZY_DASH_SPEED = 3.35;
+const GRAVITY = 0.032;
+
+const particles = [];
+const smokeGeo = new THREE.BoxGeometry(0.65, 0.65, 0.65);
+
+function spawnParticle(x, y, z, colorHex, scaleSpeed = 1.05) {
+    const p = new THREE.Mesh(smokeGeo, new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.78 }));
+    p.position.set(x + (Math.random() - 0.5) * 1.8, y, z + (Math.random() - 0.5) * 1.8);
+    p.userData = { life: 1.0, scaleSpeed };
+    scene.add(p);
+    particles.push(p);
+}
+
+function getRampInfo(x, z) {
+    for (const r of ramps) {
+        const dx = x - r.x;
+        const dz = z - r.z;
+        const cos = Math.cos(-r.dirAngle);
+        const sin = Math.sin(-r.dirAngle);
+        const localX = dx * cos - dz * sin;
+        const localZ = dx * sin + dz * cos;
+
+        if (Math.abs(localX) <= r.width / 2 && Math.abs(localZ) <= r.length / 2) {
+            const t = (localZ + r.length / 2) / r.length;
+            return { height: t * r.height, progress: t, ramp: r };
+        }
+    }
+    return null;
+}
+
+// ================= 10. 雷達小地圖繪製 =================
+const minimapCanvas = document.getElementById('minimap');
+const mCtx = minimapCanvas.getContext('2d');
+const MAP_SCALE = 0.34;
+
+function drawMinimap(now) {
+    const W = minimapCanvas.width;
+    const H = minimapCanvas.height;
+    const cx = W / 2;
+    const cy = H / 2;
+
+    mCtx.clearRect(0, 0, W, H);
+    mCtx.fillStyle = '#ddeeff';
+    mCtx.fillRect(0, 0, W, H);
+
+    mCtx.strokeStyle = 'rgba(0, 102, 204, 0.2)';
+    mCtx.lineWidth = 1;
+    [35, 70].forEach(r => {
+        mCtx.beginPath();
+        mCtx.arc(cx, cy, r, 0, Math.PI * 2);
+        mCtx.stroke();
+    });
+
+    mCtx.save();
+    mCtx.translate(cx, cy);
+    mCtx.rotate(carAngle - Math.PI);
+
+    mCtx.fillStyle = '#b0bfc8';
+    mCtx.strokeStyle = '#8899aa';
+    mCtx.lineWidth = 1;
+    for (const b of buildingColliders) {
+        const bx = (b.cx - carX) * MAP_SCALE;
+        const bz = (b.cz - carZ) * MAP_SCALE;
+        const bSize = b.size * MAP_SCALE;
+        if (Math.abs(bx) < 130 && Math.abs(bz) < 130) {
+            mCtx.fillRect(bx - bSize / 2, bz - bSize / 2, bSize, bSize);
+            mCtx.strokeRect(bx - bSize / 2, bz - bSize / 2, bSize, bSize);
+        }
+    }
+
+    mCtx.fillStyle = '#ff6600';
+    for (const r of ramps) {
+        const rx = (r.x - carX) * MAP_SCALE;
+        const rz = (r.z - carZ) * MAP_SCALE;
+        if (Math.hypot(rx, rz) < 95) {
+            mCtx.fillRect(rx - 2.5, rz - 2.5, 5, 5);
+        }
+    }
+
+    for (const v of trafficVehicles) {
+        const vx = (v.position.x - carX) * MAP_SCALE;
+        const vz = (v.position.z - carZ) * MAP_SCALE;
+        if (Math.hypot(vx, vz) < 95) {
+            mCtx.fillStyle = v.userData.isBus ? '#cc9900' : '#cc3300';
+            mCtx.beginPath();
+            mCtx.arc(vx, vz, v.userData.isBus ? 3.2 : 2.3, 0, Math.PI * 2);
+            mCtx.fill();
+        }
+    }
+
+    let tx = (targetPos.x - carX) * MAP_SCALE;
+    let tz = (targetPos.z - carZ) * MAP_SCALE;
+    const distOnMap = Math.hypot(tx, tz);
+    const maxRadarRadius = 86;
+
+    if (distOnMap > maxRadarRadius) {
+        tx = (tx / distOnMap) * maxRadarRadius;
+        tz = (tz / distOnMap) * maxRadarRadius;
+    }
+
+    const pulse = (Math.sin(now * 0.012) + 1) * 0.5;
+    const ringRadius = 5 + ((now * 0.025) % 14);
+    const ringAlpha = Math.max(0, 1 - ((ringRadius - 5) / 14));
+
+    mCtx.strokeStyle = `rgba(204, 0, 0, ${ringAlpha})`;
+    mCtx.lineWidth = 2.2;
+    mCtx.beginPath();
+    mCtx.arc(tx, tz, ringRadius, 0, Math.PI * 2);
+    mCtx.stroke();
+
+    mCtx.fillStyle = pulse > 0.25 ? '#ff0000' : '#ff9999';
+    mCtx.beginPath();
+    mCtx.arc(tx, tz, 4.5 + pulse * 2.5, 0, Math.PI * 2);
+    mCtx.fill();
+
+    mCtx.restore();
+
+    mCtx.save();
+    mCtx.translate(cx, cy);
+    mCtx.fillStyle = '#0044ff';
+    mCtx.strokeStyle = '#ffffff';
+    mCtx.lineWidth = 2;
+    mCtx.beginPath();
+    mCtx.moveTo(0, -8);
+    mCtx.lineTo(6, 6);
+    mCtx.lineTo(0, 3);
+    mCtx.lineTo(-6, 6);
+    mCtx.closePath();
+    mCtx.fill();
+    mCtx.stroke();
+    mCtx.restore();
+}
+
+// ================= 11. 遊戲主迴圈 =================
+let lastTime = performance.now();
+
+function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min((now - lastTime) / 1000, 0.1);
+    lastTime = now;
+
+    if (gameStarted && timeLeft > 0) {
+        timeLeft = Math.max(0, timeLeft - dt);
+        document.getElementById('timer').innerText = timeLeft.toFixed(1);
+    } else if (gameStarted && timeLeft <= 0) {
+        showCenterMsg("夠鐘收工！今日總收入 HK$" + totalCash, "#cc0000");
+    }
+
+    const isDrifting = keys['Space'];
+    const isDash = keys['ShiftLeft'] || keys['ShiftRight'];
+    const isBraking = (keys['KeyS'] || keys['ArrowDown']) && speed > 0.4;
+
+    if (gameStarted && timeLeft > 0) {
+        if (keys['KeyW'] || keys['ArrowUp']) {
+            const topSpeed = isDash ? CRAZY_DASH_SPEED : MAX_SPEED;
+            speed += (isDash ? 0.095 : 0.048);
+            if (speed > topSpeed) speed = topSpeed;
+        } else if (keys['KeyS'] || keys['ArrowDown']) {
+            if (!isAirborne) speed -= 0.085;
+            if (speed < -0.8) speed = -0.8;
+        } else if (!isAirborne) {
+            speed *= 0.97;
+        }
+
+        let turnRate = isAirborne ? 0.022 : (isDrifting ? 0.068 : 0.042);
+        if (Math.abs(speed) > 0.05) {
+            const dir = speed > 0 ? 1 : -1;
+            if (keys['KeyA'] || keys['ArrowLeft']) {
+                carAngle += turnRate * dir;
+                taxiGroup.rotation.z = THREE.MathUtils.lerp(taxiGroup.rotation.z, 0.13, 0.2);
+            } else if (keys['KeyD'] || keys['ArrowRight']) {
+                carAngle -= turnRate * dir;
+                taxiGroup.rotation.z = THREE.MathUtils.lerp(taxiGroup.rotation.z, -0.13, 0.2);
+            } else {
+                taxiGroup.rotation.z = THREE.MathUtils.lerp(taxiGroup.rotation.z, 0, 0.2);
+            }
+        }
+    } else {
+        speed *= 0.92;
+    }
+
+    if (audioCtx && soundEnabled) {
+        const targetPitch = 52 + Math.abs(speed) * 68 + (isDash ? 45 : 0) + (isAirborne ? 35 : 0);
+        engineOsc.frequency.setTargetAtTime(targetPitch, audioCtx.currentTime, 0.04);
+        engineGain.gain.setTargetAtTime(0.11 + Math.min(0.12, Math.abs(speed) * 0.04), audioCtx.currentTime, 0.05);
+
+        const shouldSkid = !isAirborne && ((isDrifting && Math.abs(speed) > 0.75) || isBraking);
+        skidGain.gain.setTargetAtTime(shouldSkid ? 0.22 : 0.0, audioCtx.currentTime, 0.04);
+    }
+
+    const grip = isAirborne ? 0.02 : (isDrifting ? 0.06 : 0.25);
+    let diff = carAngle - moveAngle;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    moveAngle += diff * grip;
+
+    if (!isAirborne && isDrifting && Math.abs(speed) > 0.8) {
+        spawnParticle(carX, 0.4, carZ, 0xcccccc, 1.06);
+    }
+
+    const nextX = carX + Math.sin(moveAngle) * speed;
+    const nextZ = carZ + Math.cos(moveAngle) * speed;
+
+    let hitX = false, hitZ = false;
+    for (const b of buildingColliders) {
+        if (nextX > b.minX && nextX < b.maxX && carZ > b.minZ && carZ < b.maxZ) hitX = true;
+        if (carX > b.minX && carX < b.maxX && nextZ > b.minZ && nextZ < b.maxZ) hitZ = true;
+    }
+
+    if (!hitX) carX = nextX; else { speed *= -0.45; playSFX('crash'); }
+    if (!hitZ) carZ = nextZ; else { speed *= -0.45; playSFX('crash'); }
+
+    const rampInfo = getRampInfo(carX, carZ);
+    const airMeterEl = document.getElementById('air-meter');
+
+    if (rampInfo && !isAirborne && speed > 0.3) {
+        carY = rampInfo.height;
+        taxiGroup.rotation.x = -0.28;
+        if (rampInfo.progress > 0.82 && speed > 1.0) {
+            isAirborne = true;
+            carVY = speed * 0.44 + 0.35;
+            jumpStartPos.set(carX, carZ);
+            jumpedOverBus = false;
+            playSFX('jump');
+            for (let i = 0; i < 8; i++) spawnParticle(carX, carY, carZ, 0x00ffcc, 1.1);
+        }
+    } else if (isAirborne || carY > 0) {
+        isAirborne = true;
+        carY += carVY;
+        carVY -= GRAVITY;
+        taxiGroup.rotation.x = THREE.MathUtils.lerp(taxiGroup.rotation.x, -carVY * 0.55, 0.15);
+        spawnParticle(carX, carY + 0.5, carZ, 0xff00ff, 1.04);
+
+        airMeterEl.style.display = 'block';
+        airMeterEl.innerText = `✈️ 凌空飛躍中！離地高度: ${(carY * 1.4).toFixed(1)}m`;
+
+        if (carY <= 0) {
+            carY = 0;
+            carVY = 0;
+            isAirborne = false;
+            taxiGroup.rotation.x = 0;
+            airMeterEl.style.display = 'none';
+
+            const jumpDist = Math.floor(jumpStartPos.distanceTo(new THREE.Vector2(carX, carZ)) * 1.2);
+            if (jumpDist > 12) {
+                let jumpBonus = jumpDist * 3 + (jumpedOverBus ? 150 : 0);
+                totalCash += jumpBonus;
+                document.getElementById('cash').innerText = "$" + totalCash;
+                playSFX('cash');
+
+                for (let i = 0; i < 12; i++) spawnParticle(carX, 0.8, carZ, 0xffcc00, 1.12);
+                if (jumpedOverBus) {
+                    showComboMsg(`🚀 神級特技：凌空飛越巴士頂 (${jumpDist}m)！ +$${jumpBonus}`, '#cc00cc');
+                    speakCantonese("嘩！日間飛過架九巴車頂呀，師傅真係車神！");
+                } else {
+                    showComboMsg(`🚀 飛車特技 CRAZY JUMP (${jumpDist}m)！ +$${jumpBonus}`, '#0066cc');
+                }
+            }
+        }
+    } else {
+        carY = 0;
+        taxiGroup.rotation.x = THREE.MathUtils.lerp(taxiGroup.rotation.x, 0, 0.2);
+    }
+
+    trafficVehicles.forEach(v => {
+        v.position.x += v.userData.vx;
+        v.position.z += v.userData.vz;
+
+        if (v.position.x > 460) v.position.x = -460;
+        if (v.position.x < -460) v.position.x = 460;
+        if (v.position.z > 460) v.position.z = -460;
+        if (v.position.z < -460) v.position.z = 460;
+
+        const dist = Math.hypot(carX - v.position.x, carZ - v.position.z);
+
+        if (dist < v.userData.hitRadius + 1.5 && carY >= v.userData.height - 0.8) {
+            if (!jumpedOverBus) {
+                jumpedOverBus = true;
+                playSFX('nearmiss');
+                showComboMsg(`🔥 正在飛越${v.userData.type}車頂！`, '#cc6600');
+            }
+        } else if (dist < v.userData.hitRadius && carY < v.userData.height - 0.8) {
+            speed = -0.7;
+            nearMissCombo = 0;
+            playSFX('crash');
+            const pushAngle = Math.atan2(carX - v.position.x, carZ - v.position.z);
+            carX += Math.sin(pushAngle) * 2.2;
+            carZ += Math.cos(pushAngle) * 2.2;
+            spawnParticle(carX, carY + 1.2, carZ, 0xff3300, 1.12);
+            showComboMsg("💥 炒車撞中" + v.userData.type + "！小心睇路！", "#cc0000");
+        } else if (!isAirborne && dist < v.userData.nearMissRadius && Math.abs(speed) > 1.15 && now - v.userData.lastNearMiss > 1800) {
+            v.userData.lastNearMiss = now;
+            nearMissCombo = (now - lastComboTime < 4500) ? nearMissCombo + 1 : 1;
+            lastComboTime = now;
+
+            const tip = 10 * nearMissCombo;
+            totalCash += tip;
+            document.getElementById('cash').innerText = "$" + totalCash;
+            playSFX('nearmiss');
+
+            for (let s = 0; s < 5; s++) spawnParticle(carX, 1.2, carZ, 0xffcc00, 1.08);
+            showComboMsg(`⚡ 貼身閃避${v.userData.type}！ +$${tip} (Crazy Combo x${nearMissCombo})`, '#0066cc');
+        }
+    });
+
+    taxiGroup.position.set(carX, carY, carZ);
+    taxiGroup.rotation.y = carAngle;
+
+    shadowMesh.position.set(carX, 0.08, carZ);
+    shadowMesh.rotation.z = -carAngle;
+    const shadowScale = Math.max(0.4, 1 - carY * 0.06);
+    shadowMesh.scale.set(shadowScale, shadowScale, 1);
+
+    cones.forEach(c => {
+        const dx = c.position.x - carX;
+        const dz = c.position.z - carZ;
+        if (carY < 2.0 && dx * dx + dz * dz < 9 && c.position.y < 2.5) {
+            c.userData.vx = Math.sin(moveAngle) * speed * 1.6 + (Math.random() - 0.5);
+            c.userData.vz = Math.cos(moveAngle) * speed * 1.6 + (Math.random() - 0.5);
+            c.userData.vy = 0.65;
+        }
+        if (c.userData.vy !== 0 || c.position.y > 1.0) {
+            c.position.x += c.userData.vx;
+            c.position.z += c.userData.vz;
+            c.position.y += c.userData.vy;
+            c.rotation.x += 0.2;
+            c.userData.vy -= 0.03;
+            if (c.position.y <= 1.0) {
+                c.position.y = 1.0;
+                c.userData.vx = c.userData.vy = c.userData.vz = 0;
+                c.rotation.set(0, 0, 0);
+            }
+        }
+    });
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.position.y += 0.06;
+        p.scale.multiplyScalar(p.userData.scaleSpeed);
+        p.userData.life -= 0.05;
+        p.material.opacity = p.userData.life * 0.6;
+        if (p.userData.life <= 0) {
+            scene.remove(p);
+            particles.splice(i, 1);
+        }
+    }
+
+    const distToZone = Math.hypot(carX - targetPos.x, carZ - targetPos.z);
+    ringMesh.rotation.y += 0.04;
+    passenger3DModel.position.y = Math.abs(Math.sin(now * 0.008)) * 0.8;
+    passenger3DModel.rotation.y += 0.03; // 乘客開心轉圈揮手
+
+    if (!isAirborne && distToZone < 8.5 && Math.abs(speed) < 0.35) {
+        if (gameState === "WAIT_PICKUP") pickupPassenger();
+        else if (gameState === "IN_TRANSIT") dropoffPassenger();
+    }
+
+    arrowGroup.position.set(carX, carY + 4.8 + Math.sin(now * 0.008) * 0.25, carZ);
+    arrowGroup.lookAt(targetPos.x, carY + 4.8, targetPos.z);
+
+    const targetFov = 65 + Math.abs(speed) * 12 + (isAirborne ? 10 : 0);
+    camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 0.1);
+    camera.updateProjectionMatrix();
+
+    const camDist = isAirborne ? 16.5 : 14;
+    const camHeight = carY * 0.75 + 6.2;
+    const targetCamX = carX - Math.sin(carAngle) * camDist;
+    const targetCamZ = carZ - Math.cos(carAngle) * camDist;
+    camera.position.lerp(new THREE.Vector3(targetCamX, camHeight, targetCamZ), 0.18);
+    camera.lookAt(carX + Math.sin(carAngle) * 6, carY + 1.8, carZ + Math.cos(carAngle) * 6);
+
+    document.getElementById('speed-num').innerText = Math.floor(Math.abs(speed) * 68);
+    drawMinimap(now);
+    renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+animate(performance.now());
+</script>
+</body>
+</html>
