@@ -25,92 +25,109 @@
   });
 </script>
 
-    <meta charset="UTF-8">
-    <title>九龍狂飆的士 - 真實香港版</title>
+ <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>九龍狂飆的士 v9.0 - 終極真實載具 + 自然粵語 + 手機觸控版</title>
     <style>
-        body { margin: 0; overflow: hidden; background: #88ccee; font-family: 'Microsoft JhengHei', 'Heiti TC', sans-serif; user-select: none; }
+        body { margin: 0; overflow: hidden; background: #88ccee; font-family: 'Microsoft JhengHei', 'Heiti TC', sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
         #ui { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
         
-        /* 啟動解鎖音效畫面 */
+        /* 啟動解鎖音效與語音畫面 */
         #start-overlay {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: radial-gradient(circle, rgba(200,230,255,0.95) 0%, rgba(40,120,180,0.98) 100%);
+            background: radial-gradient(circle, rgba(220,240,255,0.95) 0%, rgba(30,100,170,0.98) 100%);
             display: flex; flex-direction: column; justify-content: center; align-items: center;
-            z-index: 999; pointer-events: auto; cursor: pointer;
+            z-index: 999; pointer-events: auto; cursor: pointer; padding: 20px; box-sizing: border-box;
         }
-        .start-title { font-size: 64px; font-weight: 900; color: #ff3300; text-shadow: 0 0 20px rgba(255,255,255,0.8), 3px 3px 0 #000; letter-spacing: 3px; margin-bottom: 10px; }
-        .start-sub { font-size: 22px; color: #003366; margin-bottom: 35px; font-weight: bold; }
+        .start-title { font-size: clamp(36px, 7vw, 64px); font-weight: 900; color: #ff2200; text-shadow: 0 0 20px rgba(255,255,255,0.9), 3px 3px 0 #000; letter-spacing: 2px; margin-bottom: 8px; text-align: center; }
+        .start-sub { font-size: clamp(14px, 3vw, 20px); color: #003366; margin-bottom: 28px; font-weight: bold; text-align: center; }
         .start-btn {
-            background: linear-gradient(180deg, #ffcc00, #ff6600); border: 4px solid #fff; border-radius: 50px;
-            padding: 18px 50px; font-size: 32px; font-weight: 900; color: #fff;
-            box-shadow: 0 0 30px rgba(255, 150, 0, 0.9); animation: pulseBtn 1s infinite alternate;
+            background: linear-gradient(180deg, #ffcc00, #ff5500); border: 4px solid #fff; border-radius: 50px;
+            padding: 15px 42px; font-size: clamp(22px, 4.5vw, 32px); font-weight: 900; color: #fff;
+            box-shadow: 0 0 30px rgba(255, 120, 0, 0.9); animation: pulseBtn 1s infinite alternate;
         }
-        @keyframes pulseBtn { from { transform: scale(1); } to { transform: scale(1.08); } }
+        @keyframes pulseBtn { from { transform: scale(1); } to { transform: scale(1.07); } }
 
         /* 頂部資訊列 */
-        .hud-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 20px 40px; }
-        .box { background: rgba(255, 255, 255, 0.88); border: 3px solid #ff6600; border-radius: 10px; padding: 10px 25px; color: #111; box-shadow: 0 0 15px rgba(255, 102, 0, 0.4); }
-        .cash { font-size: 32px; font-weight: 900; color: #009933; text-shadow: 0 0 8px rgba(0,153,51,0.4); }
+        .hud-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 16px; }
+        .box { background: rgba(255, 255, 255, 0.9); border: 3px solid #ff6600; border-radius: 10px; padding: 6px 14px; color: #111; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); }
+        .cash { font-size: clamp(22px, 4vw, 32px); font-weight: 900; color: #008822; }
         .timer-box { text-align: center; border-color: #cc0000; }
-        .timer { font-size: 48px; font-weight: 900; color: #cc0000; text-shadow: 0 0 10px rgba(204,0,0,0.4); }
+        .timer { font-size: clamp(28px, 5.5vw, 44px); font-weight: 900; color: #cc0000; line-height: 1.1; }
         
-        /* 右上角雷達 */
-        .right-panel { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-        .minimap-wrap { position: relative; width: 200px; height: 200px; border-radius: 50%; border: 4px solid #0099ff; box-shadow: 0 0 22px rgba(0, 153, 255, 0.6), inset 0 0 20px rgba(0, 153, 255, 0.3); background: rgba(20, 40, 70, 0.9); overflow: hidden; }
+        /* 右上角雷達與語音掣 */
+        .right-panel { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+        .minimap-wrap { position: relative; width: clamp(115px, 22vw, 175px); height: clamp(115px, 22vw, 175px); border-radius: 50%; border: 3px solid #0088ff; box-shadow: 0 0 18px rgba(0, 136, 255, 0.6); background: rgba(20, 40, 70, 0.9); overflow: hidden; }
         #minimap { width: 100%; height: 100%; display: block; }
-        .minimap-label { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); background: rgba(0, 0, 0, 0.8); color: #00ffff; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 10px; border: 1px solid #00ffff; white-space: nowrap; }
-        #mute-btn { pointer-events: auto; cursor: pointer; background: rgba(255,255,255,0.9); color: #0066cc; border: 2px solid #0066cc; border-radius: 8px; padding: 6px 14px; font-size: 14px; font-weight: bold; }
+        .minimap-label { position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); background: rgba(0, 0, 0, 0.8); color: #00ffff; font-size: 9px; font-weight: bold; padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
+        #mute-btn { pointer-events: auto; cursor: pointer; background: rgba(255,255,255,0.92); color: #0055bb; border: 2px solid #0055bb; border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: bold; }
 
-        /* 速度錶與高度 */
-        .hud-bottom { position: absolute; bottom: 25px; right: 40px; text-align: right; }
-        .air-meter { font-size: 26px; font-weight: 900; color: #cc00cc; text-shadow: 0 0 12px #cc00cc; display: none; margin-bottom: 5px; }
-        .speed { font-size: 54px; font-weight: 900; font-style: italic; color: #0044ff; text-shadow: 0 0 15px rgba(0,68,255,0.5); }
-        .speed span { font-size: 22px; }
+        /* 速度錶與離地高度 */
+        .hud-bottom { position: absolute; bottom: 110px; right: 20px; text-align: right; }
+        .air-meter { font-size: clamp(16px, 3vw, 24px); font-weight: 900; color: #cc00cc; text-shadow: 0 0 8px #fff; display: none; margin-bottom: 2px; }
+        .speed { font-size: clamp(34px, 6vw, 52px); font-weight: 900; font-style: italic; color: #0044ff; text-shadow: 2px 2px 0 #fff; }
+        .speed span { font-size: 16px; }
         
-        /* 乘客對白框 */
-        #dialog { position: absolute; bottom: 35px; left: 50%; transform: translateX(-50%); background: rgba(220, 20, 20, 0.95); border: 3px solid #fff; border-radius: 12px; padding: 14px 32px; color: #fff; font-size: 22px; font-weight: bold; box-shadow: 0 10px 25px rgba(0,0,0,0.4); display: none; text-align: center; white-space: nowrap; }
-        
-        /* 中央提示字 */
-        #center-msg { position: absolute; top: 25%; left: 50%; transform: translate(-50%, -50%); font-size: 48px; font-weight: 900; color: #ffcc00; text-shadow: 0 0 20px #ff0000, 3px 3px 0 #000; display: none; text-align: center; white-space: nowrap; }
+        /* 乘客廣東話對白框與中央特技提示 */
+        #dialog { position: absolute; bottom: 112px; left: 50%; transform: translateX(-50%); background: rgba(210, 15, 15, 0.95); border: 3px solid #fff; border-radius: 12px; padding: 10px 22px; color: #fff; font-size: clamp(15px, 3vw, 21px); font-weight: bold; box-shadow: 0 8px 20px rgba(0,0,0,0.45); display: none; text-align: center; white-space: nowrap; z-index: 20; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+        #center-msg { position: absolute; top: 24%; left: 50%; transform: translate(-50%, -50%); font-size: clamp(28px, 5.5vw, 46px); font-weight: 900; color: #ffcc00; text-shadow: 0 0 18px #ff0000, 3px 3px 0 #000; display: none; text-align: center; white-space: nowrap; z-index: 20; }
+        #combo-msg { position: absolute; top: 36%; left: 50%; transform: translate(-50%, -50%) scale(1); font-size: clamp(20px, 4vw, 34px); font-weight: 900; font-style: italic; color: #0055ff; text-shadow: 0 0 12px #fff, 2px 2px 0 #fff; display: none; text-align: center; transition: transform 0.1s; white-space: nowrap; z-index: 20; }
 
-        /* 特技提示 */
-        #combo-msg { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) scale(1); font-size: 36px; font-weight: 900; font-style: italic; color: #0099ff; text-shadow: 0 0 15px rgba(0,153,255,0.6), 2px 2px 0 #000; display: none; text-align: center; transition: transform 0.1s; white-space: nowrap; }
-
-        /* 操作說明 */
-        .controls { position: absolute; bottom: 25px; left: 30px; background: rgba(255,255,255,0.88); padding: 15px 20px; border-radius: 8px; color: #222; border-left: 5px solid #ff6600; font-size: 15px; line-height: 1.7; box-shadow: 0 0 15px rgba(0,0,0,0.2); }
-        .key { background: #ddd; padding: 2px 8px; border-radius: 4px; border: 1px solid #999; color: #cc0000; font-weight: bold; }
+        /* 手機與平板觸控按鈕列 */
+        .touch-controls {
+            position: absolute; bottom: 14px; left: 0; width: 100%; display: flex; justify-content: space-between; align-items: flex-end;
+            padding: 0 16px; box-sizing: border-box; pointer-events: auto; z-index: 100;
+        }
+        .touch-group { display: flex; gap: 10px; align-items: center; }
+        .t-btn {
+            background: rgba(15, 20, 30, 0.68); border: 3px solid rgba(255, 255, 255, 0.9); border-radius: 50%;
+            width: clamp(60px, 14vw, 76px); height: clamp(60px, 14vw, 76px);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            color: #fff; font-size: clamp(18px, 4vw, 24px); font-weight: 900;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.45); touch-action: none; cursor: pointer;
+        }
+        .t-btn small { font-size: 10px; font-weight: bold; opacity: 0.85; margin-top: -2px; }
+        .t-btn:active, .t-btn.pressed { background: #ffcc00 !important; color: #000 !important; border-color: #fff; transform: scale(0.92); }
+        .t-btn.pill { width: clamp(74px, 17vw, 96px); height: clamp(54px, 12vw, 66px); border-radius: 34px; font-size: clamp(15px, 3.2vw, 19px); }
+        .t-btn.gas { background: rgba(0, 165, 50, 0.82); border-color: #aaffcc; }
+        .t-btn.brake { background: rgba(190, 30, 30, 0.78); }
+        .t-btn.turbo { background: linear-gradient(180deg, #ff6600, #cc0000); border-color: #ffee00; color: #ffee00; }
+        .t-btn.horn { width: 46px; height: 46px; font-size: 18px; background: rgba(0, 100, 220, 0.75); }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
 
 <div id="start-overlay">
-    <div class="start-title">🚕 九龍狂飆的士</div>
-    <div class="start-sub">KOWLOON CRAZY TAXI v7.0 — 真實香港載具外觀版</div>
-    <div class="start-btn">🔥 點擊畫面撻車開波！</div>
-    <div style="color:#224466; margin-top:20px; font-size:15px; font-weight:bold;">（真實還原：銀頂紅的、香檳金九巴、綠頂米黃小巴、揮手乘客）</div>
+    <div class="start-title">🚕 九龍狂飆的士 v9.0</div>
+    <div class="start-sub">真實香港載具外觀 • 自然粵語配音 • 手機/電腦雙棲版</div>
+    <div class="start-btn">🔥 點擊撻車開工！</div>
+    <div style="color:#113355; margin-top:18px; font-size:14px; font-weight:bold; text-align:center;">
+        📱 手機/平板：直接撳螢幕下方「◀ ▶ 轉向」、「油門」、「甩尾」、「⚡加速」<br>
+        💻 電腦鍵盤：支援 W A S D / 方向鍵 + Space 甩尾 + Shift 加速 + H 響咹
+    </div>
 </div>
 
 <div id="ui">
     <div class="hud-top">
         <div class="box">
-            <div style="font-size: 14px; color: #666;">今日營業額 + 特技貼士 (HK$)</div>
+            <div style="font-size: 11px; color: #555;">今日營業額 + 貼士</div>
             <div class="cash" id="cash">$0</div>
         </div>
         <div class="box timer-box">
-            <div style="font-size: 14px; color: #990000;">剩餘時間 (TIME)</div>
+            <div style="font-size: 11px; color: #990000;">剩餘時間 (TIME)</div>
             <div class="timer" id="timer">90.0</div>
         </div>
         <div class="right-panel">
-            <div class="box">
-                <div style="font-size: 14px; color: #666;">車頭大箭咀 & 雷達目標</div>
-                <div style="font-size: 22px; font-weight: bold; color: #cc6600;" id="status">尋找閃爍紅點乘客！</div>
+            <div class="box" style="padding: 5px 12px;">
+                <div style="font-size: 10px; color: #666;">車頂綠箭咀 & 雷達目標</div>
+                <div style="font-size: clamp(13px, 2.8vw, 18px); font-weight: bold; color: #cc5500;" id="status">尋找閃爍紅點乘客！</div>
             </div>
             <div class="minimap-wrap">
-                <canvas id="minimap" width="200" height="200"></canvas>
+                <canvas id="minimap" width="180" height="180"></canvas>
                 <div class="minimap-label">🔴 閃爍紅點: 目標 ｜ 🟦 跳台</div>
             </div>
-            <button id="mute-btn">🔊 音效與廣東話語音：開啟</button>
+            <button id="mute-btn">🔊 粵語及音效：開</button>
         </div>
     </div>
 
@@ -118,26 +135,153 @@
     <div id="combo-msg">🚀 飛車特技 CRAZY JUMP！ +$100</div>
     <div id="dialog">「司機唔該，趕時間去朗豪坊呀！」</div>
 
-    <div class="controls">
-        <div><span class="key">W</span> / <span class="key">↑</span> 踩油狂飆 &nbsp;|&nbsp; <span class="key">S</span> / <span class="key">↓</span> 急煞 / 倒車</div>
-        <div><span class="key">A</span> <span class="key">D</span> / <span class="key">←</span> <span class="key">→</span> 轉向 &nbsp;|&nbsp; <span class="key">Space 空白鍵</span> 甩尾響胎 (Drift)</div>
-        <div><span class="key">Shift</span> 狂暴加速 (Crazy Dash!) &nbsp;|&nbsp; <span class="key">H</span> 響咹 (Horn)</div>
-        <div style="color:#0066cc; margin-top:5px; font-weight:bold;">✨ 載具精準還原：銀頂紅的、九巴1A特大電牌、小巴黑防撞桿與十九座位字樣！</div>
+    <div class="hud-bottom">
+        <div class="air-meter" id="air-meter">✈️ 凌空飛躍: 0.0m</div>
+        <div class="speed"><span id="speed-num">0</span> <span>KM/H</span></div>
     </div>
 
-    <div class="hud-bottom">
-        <div class="air-meter" id="air-meter">✈️ 凌空飛躍中！高度: 0.0m</div>
-        <div class="speed"><span id="speed-num">0</span> <span>KM/H</span></div>
+    <!-- 手機與平板虛擬觸控按鈕 -->
+    <div class="touch-controls">
+        <div class="touch-group">
+            <div class="t-btn" id="btn-left">◀<small>左轉</small></div>
+            <div class="t-btn" id="btn-right">▶<small>右轉</small></div>
+            <div class="t-btn pill" id="btn-drift">💨甩尾<small>Drift</small></div>
+            <div class="t-btn horn" id="btn-horn" title="響咹">📯</div>
+        </div>
+        <div class="touch-group">
+            <div class="t-btn brake" id="btn-brake">🛑<small>急煞/退</small></div>
+            <div class="t-btn gas" id="btn-gas">踩油<small>GAS</small></div>
+            <div class="t-btn pill turbo" id="btn-dash">⚡加速<small>DASH</small></div>
+        </div>
     </div>
 </div>
 
 <script>
-// ================= 0. Web Audio API 與廣東話語音 =================
+// ================= 0. 觸控與鍵盤雙輸入系統 =================
+const touchKeys = { KeyW: false, KeyS: false, KeyA: false, KeyD: false, Space: false, ShiftLeft: false };
+
+function bindTouchButton(id, code) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const pressOn = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        touchKeys[code] = true;
+        el.classList.add('pressed');
+    };
+    const pressOff = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        touchKeys[code] = false;
+        el.classList.remove('pressed');
+    };
+    el.addEventListener('touchstart', pressOn, { passive: false });
+    el.addEventListener('touchend', pressOff, { passive: false });
+    el.addEventListener('touchcancel', pressOff, { passive: false });
+    el.addEventListener('mousedown', pressOn);
+    el.addEventListener('mouseup', pressOff);
+    el.addEventListener('mouseleave', pressOff);
+}
+
+bindTouchButton('btn-left', 'KeyA');
+bindTouchButton('btn-right', 'KeyD');
+bindTouchButton('btn-drift', 'Space');
+bindTouchButton('btn-brake', 'KeyS');
+bindTouchButton('btn-gas', 'KeyW');
+bindTouchButton('btn-dash', 'ShiftLeft');
+
+document.getElementById('btn-horn').addEventListener('touchstart', (e) => { e.preventDefault(); playSFX('horn'); }, { passive: false });
+document.getElementById('btn-horn').addEventListener('mousedown', (e) => { e.preventDefault(); playSFX('horn'); });
+
+const keys = {};
+window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (e.code === 'KeyH') playSFX('horn');
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+function isControlActive(type) {
+    if (type === 'gas') return keys['KeyW'] || keys['ArrowUp'] || touchKeys['KeyW'];
+    if (type === 'brake') return keys['KeyS'] || keys['ArrowDown'] || touchKeys['KeyS'];
+    if (type === 'left') return keys['KeyA'] || keys['ArrowLeft'] || touchKeys['KeyA'];
+    if (type === 'right') return keys['KeyD'] || keys['ArrowRight'] || touchKeys['KeyD'];
+    if (type === 'drift') return keys['Space'] || touchKeys['Space'];
+    if (type === 'dash') return keys['ShiftLeft'] || keys['ShiftRight'] || touchKeys['ShiftLeft'];
+    return false;
+}
+
+// ================= 1. Web Audio 合成音效 + 自然流暢廣東話語音系統 =================
 let audioCtx = null;
 let engineOsc = null, engineGain = null;
 let skidGain = null, skidFilter = null;
 let soundEnabled = true;
 let gameStarted = false;
+let cachedHKVoice = null;
+
+function loadHKVoice() {
+    if (!('speechSynthesis' in window)) return;
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices.length) return;
+
+    // 優先鎖定最自然的香港粵語神經網絡語音 (Microsoft 曉佳/曉曼/雲龍 > Google 粵語 > Apple Sin-Ji 善怡)
+    const priorityNames = ['HiuGaai', 'HiuMaan', 'WanLung', 'Google 粵語', 'Sin-Ji', 'Sinji', 'Hong Kong', 'Cantonese'];
+    for (const name of priorityNames) {
+        const found = voices.find(v => v.name.includes(name));
+        if (found) {
+            cachedHKVoice = found;
+            break;
+        }
+    }
+    if (!cachedHKVoice) {
+        cachedHKVoice = voices.find(v =>
+            v.lang.toLowerCase() === 'zh-hk' ||
+            v.lang.toLowerCase().includes('yue') ||
+            v.lang.toLowerCase().includes('hk')
+        );
+    }
+}
+
+if ('speechSynthesis' in window) {
+    loadHKVoice();
+    window.speechSynthesis.onvoiceschanged = loadHKVoice;
+}
+
+function speakCantonese(text) {
+    if (!soundEnabled || !('speechSynthesis' in window)) return;
+    if (!cachedHKVoice) loadHKVoice();
+
+    if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+    }
+
+    // 清理特殊符號並將感嘆號轉為逗號，令斷句自然流暢唔卡頓
+    let cleanText = text
+        .replace(/[「」『』⚡🚀🔥💥]/g, '')
+        .replace(/！|!/g, '，')
+        .replace(/HK\$/g, '港幣')
+        .replace(/\$/g, '');
+
+    // 將容易令 TTS 卡住的口語生僻字轉為自然同音字
+    cleanText = cleanText
+        .replace(/㗎喇/g, '嘎啦')
+        .replace(/㗎/g, '嘎')
+        .replace(/俾/g, '比')
+        .replace(/畀/g, '比')
+        .replace(/撳/g, '禁')
+        .replace(/綠Van/gi, '綠頂小巴')
+        .replace(/紅Van/gi, '小巴');
+
+    setTimeout(() => {
+        const utter = new SpeechSynthesisUtterance(cleanText);
+        utter.lang = 'zh-HK';
+        if (cachedHKVoice) utter.voice = cachedHKVoice;
+        // 保持接近 1.0 原生語速與音高，消除機械撕裂感
+        utter.rate = 1.02;
+        utter.pitch = 1.0;
+        utter.volume = 1.0;
+        window.speechSynthesis.speak(utter);
+    }, 55);
+}
 
 function initAudioSystem() {
     if (audioCtx) return;
@@ -152,7 +296,7 @@ function initAudioSystem() {
     engineOsc.frequency.value = 55;
     engineFilter.type = 'lowpass';
     engineFilter.frequency.value = 280;
-    engineGain.gain.value = 0.12;
+    engineGain.gain.value = 0.11;
 
     engineOsc.connect(engineFilter);
     engineFilter.connect(engineGain);
@@ -185,85 +329,44 @@ function initAudioSystem() {
 function playSFX(type) {
     if (!audioCtx || !soundEnabled) return;
     const now = audioCtx.currentTime;
-
     if (type === 'pickup') {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
+        const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(523.25, now);
         osc.frequency.setValueAtTime(659.25, now + 0.09);
         osc.frequency.setValueAtTime(783.99, now + 0.18);
-        g.gain.setValueAtTime(0.25, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-        osc.connect(g); g.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.45);
+        g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.42);
     } else if (type === 'cash') {
         [1046.5, 1318.5, 1567.98, 2093.0].forEach((freq, idx) => {
-            const osc = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
-            g.gain.setValueAtTime(0.28, now + idx * 0.07);
-            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.35);
-            osc.connect(g); g.connect(audioCtx.destination);
-            osc.start(now + idx * 0.07); osc.stop(now + idx * 0.07 + 0.35);
+            const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+            g.gain.setValueAtTime(0.26, now + idx * 0.07); g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.32);
+            osc.connect(g); g.connect(audioCtx.destination); osc.start(now + idx * 0.07); osc.stop(now + idx * 0.07 + 0.32);
         });
     } else if (type === 'jump') {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(160, now);
-        osc.frequency.exponentialRampToValueAtTime(880, now + 0.65);
-        g.gain.setValueAtTime(0.22, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
-        osc.connect(g); g.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.7);
+        const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(160, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.65);
+        g.gain.setValueAtTime(0.2, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+        osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.7);
     } else if (type === 'nearmiss') {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.exponentialRampToValueAtTime(1200, now + 0.18);
-        g.gain.setValueAtTime(0.16, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        osc.connect(g); g.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.22);
+        const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+        osc.type = 'square'; osc.frequency.setValueAtTime(440, now); osc.frequency.exponentialRampToValueAtTime(1200, now + 0.16);
+        g.gain.setValueAtTime(0.15, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.2);
     } else if (type === 'crash') {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(130, now);
-        osc.frequency.exponentialRampToValueAtTime(32, now + 0.35);
-        g.gain.setValueAtTime(0.35, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-        osc.connect(g); g.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.38);
+        const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(130, now); osc.frequency.exponentialRampToValueAtTime(32, now + 0.32);
+        g.gain.setValueAtTime(0.32, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.35);
     } else if (type === 'horn') {
         [410, 515].forEach(freq => {
-            const osc = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(freq, now);
-            g.gain.setValueAtTime(0.15, now);
-            g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-            osc.connect(g); g.connect(audioCtx.destination);
-            osc.start(now); osc.stop(now + 0.28);
+            const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+            osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.26);
         });
     }
-}
-
-function speakCantonese(text) {
-    if (!soundEnabled || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const cleanText = text.replace(/[「」]/g, '');
-    const utter = new SpeechSynthesisUtterance(cleanText);
-    utter.lang = 'zh-HK';
-    utter.rate = 1.18;
-    utter.pitch = 1.05;
-    const voices = window.speechSynthesis.getVoices();
-    const hkVoice = voices.find(v => v.lang.includes('HK') || v.lang.includes('hk') || v.name.includes('Cantonese'));
-    if (hkVoice) utter.voice = hkVoice;
-    window.speechSynthesis.speak(utter);
 }
 
 document.getElementById('start-overlay').addEventListener('click', () => {
@@ -272,23 +375,23 @@ document.getElementById('start-overlay').addEventListener('click', () => {
     document.getElementById('start-overlay').style.display = 'none';
     gameStarted = true;
     playSFX('horn');
-    speakCantonese("大佬！真實外觀配置已經換好，九龍區大把客等緊你開工呀，踩油啦！");
+    speakCantonese("師傅開工大吉，跟住車頂個綠色箭咀去接客啦，踩油呀！");
 });
 
 document.getElementById('mute-btn').addEventListener('click', (e) => {
     soundEnabled = !soundEnabled;
-    e.target.innerText = soundEnabled ? "🔊 音效與廣東話語音：開啟" : "🔇 音效與廣東話語音：靜音";
+    e.target.innerText = soundEnabled ? "🔊 粵語及音效：開" : "🔇 粵語及音效：靜音";
     if (!soundEnabled && engineGain && skidGain) {
         engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
         skidGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
-        window.speechSynthesis.cancel();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     }
 });
 
-// ================= 1. 初始化 3D 日間場景 =================
+// ================= 2. 初始化 3D 日間九龍陽光場景 =================
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x77bbee);
-scene.fog = new THREE.FogExp2(0x88ccee, 0.0016);
+scene.fog = new THREE.FogExp2(0x88ccee, 0.0015);
 
 const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -297,24 +400,20 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
-const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.78);
 scene.add(ambientLight);
 
-const sunLight = new THREE.DirectionalLight(0xffffee, 1.2);
-sunLight.position.set(200, 400, 150);
+const sunLight = new THREE.DirectionalLight(0xffffee, 1.15);
+sunLight.position.set(180, 380, 140);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.width = 2048;
-sunLight.shadow.mapSize.height = 2048;
-sunLight.shadow.camera.near = 0.5;
-sunLight.shadow.camera.far = 1000;
-const d = 250;
-sunLight.shadow.camera.left = -d;
-sunLight.shadow.camera.right = d;
-sunLight.shadow.camera.top = d;
-sunLight.shadow.camera.bottom = -d;
+sunLight.shadow.mapSize.width = 1024;
+sunLight.shadow.mapSize.height = 1024;
+const d = 240;
+sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
+sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
 scene.add(sunLight);
 
-// ================= 2. 紋理與貼圖生成 =================
+// ================= 3. 程序化生成香港大廈與真實車身貼圖 =================
 function createRealisticBuildingTexture() {
     const canvas = document.createElement('canvas');
     canvas.width = 256; canvas.height = 512;
@@ -329,7 +428,7 @@ function createRealisticBuildingTexture() {
             ctx.fillRect(x, y, 13, 11);
             if (Math.random() > 0.5) {
                 ctx.fillStyle = '#8899aa';
-                ctx.fillRect(x - 1, y - 1, 15, 13);
+                ctx.strokeRect(x - 1, y - 1, 15, 13);
             }
             if (Math.random() > 0.65) {
                 ctx.fillStyle = '#777777';
@@ -338,30 +437,21 @@ function createRealisticBuildingTexture() {
         }
     }
     const tex = new THREE.CanvasTexture(canvas);
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
+    tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
     return tex;
 }
 
-function createStorefrontTexture(storeName) {
+function createTextBannerTexture(text, bgColor, fgColor, fontSize = 36) {
     const canvas = document.createElement('canvas');
-    canvas.width = 256; canvas.height = 128;
+    canvas.width = 512; canvas.height = 128;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#eeeeee';
-    ctx.fillRect(0, 0, 256, 128);
-    ctx.fillStyle = '#cc0000';
-    ctx.fillRect(0, 0, 256, 25);
-    ctx.font = 'bold 22px "Microsoft JhengHei", sans-serif';
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, 512, 128);
+    ctx.font = `bold ${fontSize}px "Microsoft JhengHei", sans-serif`;
+    ctx.fillStyle = fgColor;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('香港地道 ' + storeName, 128, 13);
-
-    ctx.fillStyle = '#112233';
-    ctx.fillRect(15, 35, 226, 85);
-    ctx.fillStyle = '#ffaa00';
-    ctx.font = 'bold 30px sans-serif';
-    ctx.fillText(storeName, 128, 78);
+    ctx.fillText(text, 256, 64);
     return new THREE.CanvasTexture(canvas);
 }
 
@@ -374,31 +464,19 @@ function createRampHazardTexture() {
     ctx.fillStyle = '#ffcc00';
     for (let i = -256; i < 512; i += 32) {
         ctx.beginPath();
-        ctx.moveTo(0, i); ctx.lineTo(45, i + 45); ctx.lineTo(45, i + 62); ctx.lineTo(0, i + 17);
-        ctx.fill();
+        ctx.moveTo(0, i); ctx.lineTo(45, i + 45); ctx.lineTo(45, i + 62); ctx.lineTo(0, i + 17); ctx.fill();
         ctx.beginPath();
-        ctx.moveTo(211, i); ctx.lineTo(256, i + 45); ctx.lineTo(256, i + 62); ctx.lineTo(211, i + 17);
-        ctx.fill();
+        ctx.moveTo(211, i); ctx.lineTo(256, i + 45); ctx.lineTo(256, i + 62); ctx.lineTo(211, i + 17); ctx.fill();
+    }
+    ctx.fillStyle = '#00ffcc';
+    for (let y = 45; y < 220; y += 75) {
+        ctx.beginPath();
+        ctx.moveTo(128, y); ctx.lineTo(175, y + 40); ctx.lineTo(81, y + 40); ctx.closePath(); ctx.fill();
     }
     return new THREE.CanvasTexture(canvas);
 }
 
-// 專為九巴和紅Van設計的真實外觀貼圖
-function createBusSignTexture(text, isGreen) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 256; canvas.height = 128;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = isGreen ? '#006633' : '#111111';
-    ctx.fillRect(0, 0, 256, 128);
-    ctx.font = 'bold 38px "Microsoft JhengHei", sans-serif';
-    ctx.fillStyle = '#ffaa00';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, 128, 64);
-    return new THREE.CanvasTexture(canvas);
-}
-
-// ================= 3. 建立棋盤格街區與行人路 =================
+// ================= 4. 建立九龍街區、地下商舖與工程飛車跳台 =================
 const BLOCK_SIZE = 75;
 const ROAD_WIDTH = 30;
 const STEP = BLOCK_SIZE + ROAD_WIDTH;
@@ -419,17 +497,13 @@ for (let i = -GRID_COUNT; i <= GRID_COUNT; i++) {
     const pos = i * STEP;
     const lineMat = new THREE.MeshBasicMaterial({ color: 0xffcc00 });
     const lineH = new THREE.Mesh(new THREE.PlaneGeometry(1200, 0.6), lineMat);
-    lineH.rotation.x = -Math.PI / 2;
-    lineH.position.set(0, 0.05, pos);
-    scene.add(lineH);
+    lineH.rotation.x = -Math.PI / 2; lineH.position.set(0, 0.05, pos); scene.add(lineH);
 
     const lineV = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1200), lineMat);
-    lineV.rotation.x = -Math.PI / 2;
-    lineV.position.set(pos, 0.05, 0);
-    scene.add(lineV);
+    lineV.rotation.x = -Math.PI / 2; lineV.position.set(pos, 0.05, 0); scene.add(lineV);
 }
 
-const storeNames = ['茶餐廳', '藥房', '燒味專家', '辦館士多', '海味參茸', '涼茶舖', '通訊百貨'];
+const storeNames = ['茶餐廳', '大藥房', '燒味專家', '冰室', '海味參茸', '涼茶舖', '電訊數碼'];
 const buildingTextures = [createRealisticBuildingTexture(), createRealisticBuildingTexture(), createRealisticBuildingTexture()];
 
 for (let gx = -GRID_COUNT; gx < GRID_COUNT; gx++) {
@@ -458,22 +532,21 @@ for (let gx = -GRID_COUNT; gx < GRID_COUNT; gx++) {
             bMesh.receiveShadow = true;
             scene.add(bMesh);
 
-            const storeTex = createStorefrontTexture(storeNames[Math.floor(Math.random() * storeNames.length)]);
+            const sName = storeNames[Math.floor(Math.random() * storeNames.length)];
+            const storeTex = createTextBannerTexture(`香港 ${sName}`, '#cc1111', '#ffffaa', 44);
             const storeMesh = new THREE.Mesh(
-                new THREE.BoxGeometry(10, 5, 0.4),
+                new THREE.BoxGeometry(10, 3.8, 0.4),
                 new THREE.MeshBasicMaterial({ map: storeTex })
             );
             const dirX = ox > 0 ? 1 : -1;
-            storeMesh.position.set(cx + ox + dirX * (bW / 2 + 0.2), 4.5, cz + oz);
+            storeMesh.position.set(cx + ox + dirX * (bW / 2 + 0.2), 4.2, cz + oz);
             scene.add(storeMesh);
         });
 
         buildingColliders.push({
             cx, cz, size: BLOCK_SIZE - 7,
-            minX: cx - BLOCK_SIZE / 2 + 3.5,
-            maxX: cx + BLOCK_SIZE / 2 - 3.5,
-            minZ: cz - BLOCK_SIZE / 2 + 3.5,
-            maxZ: cz + BLOCK_SIZE / 2 - 3.5
+            minX: cx - BLOCK_SIZE / 2 + 3.5, maxX: cx + BLOCK_SIZE / 2 - 3.5,
+            minZ: cz - BLOCK_SIZE / 2 + 3.5, maxZ: cz + BLOCK_SIZE / 2 - 3.5
         });
 
         const coneGeo = new THREE.ConeGeometry(0.7, 2.0, 8);
@@ -489,12 +562,10 @@ for (let gx = -GRID_COUNT; gx < GRID_COUNT; gx++) {
     }
 }
 
-// ================= 4. 工程斜坡跳台 =================
+// 工程斜坡跳台
 const rampTex = createRampHazardTexture();
 const rampSlopeMat = new THREE.MeshStandardMaterial({ map: rampTex, roughness: 0.4 });
 const rampSideMat = new THREE.MeshStandardMaterial({ color: 0xff8800, roughness: 0.5 });
-const beaconGeo = new THREE.SphereGeometry(0.45, 8, 8);
-const beaconMat = new THREE.MeshBasicMaterial({ color: 0xffff00 });
 
 function createConstructionRamp(x, z, dirAngle) {
     const group = new THREE.Group();
@@ -509,18 +580,12 @@ function createConstructionRamp(x, z, dirAngle) {
     [-rampW / 2 + 0.4, rampW / 2 - 0.4].forEach(sx => {
         const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.6, rampH, 1.2), rampSideMat);
         pillar.position.set(sx, rampH / 2, rampL / 2 - 1.0);
-        pillar.castShadow = true;
         group.add(pillar);
-
-        const beacon = new THREE.Mesh(beaconGeo, beaconMat);
-        beacon.position.set(sx, rampH + 0.5, rampL / 2 - 1.0);
-        group.add(beacon);
     });
 
     group.position.set(x, 0, z);
     group.rotation.y = dirAngle;
     scene.add(group);
-
     ramps.push({ x, z, dirAngle, width: rampW, length: rampL, height: rampH });
 }
 
@@ -528,61 +593,92 @@ createConstructionRamp(0, 28, 0);
 for (let gx = -2; gx <= 2; gx++) {
     for (let gz = -2; gz <= 2; gz++) {
         if (gx === 0 && gz === 0) continue;
-        const ix = gx * STEP;
-        const iz = gz * STEP;
-        if ((gx + gz) % 2 === 0) {
-            createConstructionRamp(ix, iz - 22, 0);
-        } else {
-            createConstructionRamp(ix - 22, iz, Math.PI / 2);
-        }
+        if ((gx + gz) % 2 === 0) createConstructionRamp(gx * STEP, gz * STEP - 22, 0);
+        else createConstructionRamp(gx * STEP - 22, gz * STEP, Math.PI / 2);
     }
 }
 
-// ================= 5. 精準還原真實「市區紅的」外觀（銀頂、紅身、鬼面罩、黑防撞桿） =================
+// ================= 5. 依照片精準還原：香港市區紅的 (Toyota Crown Comfort) =================
 const taxiGroup = new THREE.Group();
 
-// 紅色下半車身[span_3](start_span)[span_3](end_span)
-const taxiBodyMat = new THREE.MeshStandardMaterial({ color: 0xd9001b, metalness: 0.3, roughness: 0.3 });
-const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 5.0), taxiBodyMat);
+// 鮮紅下半車身與車門黑防擦膠邊
+const taxiBodyMat = new THREE.MeshStandardMaterial({ color: 0xd9001b, metalness: 0.3, roughness: 0.28 });
+const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 5.1), taxiBodyMat);
 lowerBody.position.y = 0.85;
 lowerBody.castShadow = true;
 taxiGroup.add(lowerBody);
 
-// 銀白色車頂（香港紅的標誌性特徵）[span_4](start_span)[span_4](end_span)
-const taxiRoofMat = new THREE.MeshStandardMaterial({ color: 0xdddddd, metalness: 0.2, roughness: 0.3 });
-const roof = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.75, 2.4), taxiRoofMat);
-roof.position.set(0, 1.6, -0.1);
+const trimStrip = new THREE.Mesh(new THREE.BoxGeometry(2.64, 0.12, 5.12), new THREE.MeshBasicMaterial({ color: 0x1a1a1a }));
+trimStrip.position.y = 0.72;
+taxiGroup.add(trimStrip);
+
+// 銀白色車頂與 A/B/C 柱
+const taxiRoofMat = new THREE.MeshStandardMaterial({ color: 0xe2e4e8, metalness: 0.25, roughness: 0.3 });
+const roof = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.75, 2.5), taxiRoofMat);
+roof.position.set(0, 1.62, -0.15);
 roof.castShadow = true;
 taxiGroup.add(roof);
 
-// 車頭黑色防撞保險桿與鬼面罩[span_5](start_span)[span_5](end_span)
-const bumperMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6 });
-const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.35, 0.4), bumperMat);
-frontBumper.position.set(0, 0.55, 2.5);
-taxiGroup.add(frontBumper);
-
-// 發光 TAXI 燈箱[span_6](start_span)[span_6](end_span)
-const taxiSignMat = new THREE.MeshBasicMaterial({ color: 0xffff66 });
-const taxiSign = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.28, 0.35), taxiSignMat);
-taxiSign.position.set(0, 2.12, 0.2);
-taxiGroup.add(taxiSign);
-
-// 擋風玻璃
-const glassMat = new THREE.MeshStandardMaterial({ color: 0x112233, metalness: 0.9, roughness: 0.1 });
-const windshield = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.68, 2.45), glassMat);
-windshield.position.set(0, 1.58, -0.1);
+// 擋風玻璃與側窗
+const glassMat = new THREE.MeshStandardMaterial({ color: 0x182634, metalness: 0.85, roughness: 0.15 });
+const windshield = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.66, 2.54), glassMat);
+windshield.position.set(0, 1.6, -0.15);
 taxiGroup.add(windshield);
 
-// 四隻車輪
-const tireGeo = new THREE.CylinderGeometry(0.48, 0.48, 0.38, 16);
-const tireMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.8 });
-[[-1.32, 1.4], [1.32, 1.4], [-1.32, -1.5], [1.32, -1.5]].forEach(([tx, tz]) => {
+// 車門「的士 TAXI」白字標誌與綠白半圓貼紙
+const doorLogoTex = createTextBannerTexture('的士 TAXI', '#d9001b', '#ffffff', 42);
+const doorLogo = new THREE.Mesh(new THREE.BoxGeometry(2.63, 0.35, 1.0), new THREE.MeshBasicMaterial({ map: doorLogoTex }));
+doorLogo.position.set(0, 0.98, -0.4);
+taxiGroup.add(doorLogo);
+
+// 車頭黑色防撞保險桿、電鍍鬼面罩與 FN 6558 車牌
+const bumperMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6 });
+const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(2.66, 0.36, 0.45), bumperMat);
+frontBumper.position.set(0, 0.56, 2.45);
+taxiGroup.add(frontBumper);
+
+const rearBumper = new THREE.Mesh(new THREE.BoxGeometry(2.66, 0.36, 0.4), bumperMat);
+rearBumper.position.set(0, 0.56, -2.45);
+taxiGroup.add(rearBumper);
+
+const grille = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.38, 0.1), new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.7 }));
+grille.position.set(0, 0.88, 2.55);
+taxiGroup.add(grille);
+
+const plateTex = createTextBannerTexture('FN 6558', '#ffffff', '#111111', 50);
+const frontPlate = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.26, 0.05), new THREE.MeshBasicMaterial({ map: plateTex }));
+frontPlate.position.set(0, 0.55, 2.68);
+taxiGroup.add(frontPlate);
+
+// 車頂紅白 TAXI 燈箱
+const taxiSignTex = createTextBannerTexture('TAXI', '#ffffff', '#dd0000', 52);
+const taxiSign = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.28, 0.35), new THREE.MeshBasicMaterial({ map: taxiSignTex }));
+taxiSign.position.set(0, 2.12, 0.15);
+taxiGroup.add(taxiSign);
+
+// 車頭晶鑽大燈 + 橙色指揮燈
+[-0.85, 0.85].forEach(x => {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.32, 0.1), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    hl.position.set(x, 0.88, 2.55);
+    taxiGroup.add(hl);
+    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.1), new THREE.MeshBasicMaterial({ color: 0xff1111 }));
+    tl.position.set(x, 0.88, -2.55);
+    taxiGroup.add(tl);
+});
+
+// 四隻獨立車輪連銀色輪圈蓋
+const tireGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.36, 16);
+const tireMat = new THREE.MeshStandardMaterial({ color: 0x181818, roughness: 0.85 });
+const hubGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.38, 12);
+const hubMat = new THREE.MeshStandardMaterial({ color: 0xdddddd, metalness: 0.7 });
+[[-1.32, 1.45], [1.32, 1.45], [-1.32, -1.5], [1.32, -1.5]].forEach(([tx, tz]) => {
     const wheel = new THREE.Group();
     const tire = new THREE.Mesh(tireGeo, tireMat);
+    const hub = new THREE.Mesh(hubGeo, hubMat);
     tire.rotation.z = Math.PI / 2;
-    tire.castShadow = true;
-    wheel.add(tire);
-    wheel.position.set(tx, 0.48, tz);
+    hub.rotation.z = Math.PI / 2;
+    wheel.add(tire); wheel.add(hub);
+    wheel.position.set(tx, 0.46, tz);
     taxiGroup.add(wheel);
 });
 
@@ -590,72 +686,104 @@ scene.add(taxiGroup);
 
 const shadowMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(3.0, 5.6),
-    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.4 })
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.42 })
 );
 shadowMesh.rotation.x = -Math.PI / 2;
 scene.add(shadowMesh);
 
-// ================= 6. 精準還原真實「雙層九巴」與「紅頂小巴」外觀 =================
+// ================= 6. 依照片精準還原：香檳金 KMB EURO 6 雙層九巴 & 19 座綠頂小巴 =================
 const trafficVehicles = [];
 
 function createDoubleDeckerBus() {
     const bus = new THREE.Group();
-    // 香檳金雙層車身[span_7](start_span)[span_7](end_span)
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.25, roughness: 0.35 });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(3.3, 4.4, 11.2), bodyMat);
+    // 香檳金金屬車身
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xc8a46e, metalness: 0.3, roughness: 0.35 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(3.3, 4.4, 11.4), bodyMat);
     body.position.y = 2.4;
     body.castShadow = true;
     bus.add(body);
 
-    // 標誌性綠腰線與大型電牌[span_8](start_span)[span_8](end_span)
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.34, 0.45, 11.22), new THREE.MeshStandardMaterial({ color: 0x006633 }));
-    stripe.position.y = 2.15;
-    bus.add(stripe);
+    // 照片同款「KMB EURO 6」鮮綠色車身大橫幅
+    const greenBannerTex = createTextBannerTexture('KMB  EURO 6  雙層巴士', '#009944', '#ffffff', 42);
+    const greenStripe = new THREE.Mesh(new THREE.BoxGeometry(3.35, 0.85, 10.6), new THREE.MeshBasicMaterial({ map: greenBannerTex }));
+    greenStripe.position.set(0, 2.55, -0.2);
+    bus.add(greenStripe);
 
-    const signTex = createBusSignTexture('1A 尖沙咀', true);
-    const signBoard = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.65, 0.1), new THREE.MeshBasicMaterial({ map: signTex }));
-    signBoard.position.set(0, 4.05, 5.62);
+    // 車頭 KMB 電子路線牌
+    const frontSignTex = createTextBannerTexture('KMB 1A 尖沙咀', '#112211', '#ffaa00', 46);
+    const signBoard = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.62, 0.1), new THREE.MeshBasicMaterial({ map: frontSignTex }));
+    signBoard.position.set(0, 3.05, 5.71);
     bus.add(signBoard);
 
-    // 上下層發光車窗[span_9](start_span)[span_9](end_span)
-    const winMat = new THREE.MeshStandardMaterial({ color: 0x223344, metalness: 0.8, roughness: 0.2 });
-    const upperWin = new THREE.Mesh(new THREE.BoxGeometry(3.36, 1.0, 9.6), winMat);
-    upperWin.position.set(0, 3.65, 0);
+    // 上下層全景深色玻璃車窗
+    const winMat = new THREE.MeshStandardMaterial({ color: 0x1a2632, metalness: 0.85, roughness: 0.15 });
+    const upperWin = new THREE.Mesh(new THREE.BoxGeometry(3.34, 1.05, 11.0), winMat);
+    upperWin.position.set(0, 3.7, 0);
     bus.add(upperWin);
 
-    const lowerWin = new THREE.Mesh(new THREE.BoxGeometry(3.36, 1.0, 8.6), winMat);
-    lowerWin.position.set(0, 1.4, -0.3);
+    const lowerWin = new THREE.Mesh(new THREE.BoxGeometry(3.34, 1.15, 9.8), winMat);
+    lowerWin.position.set(0, 1.5, 0.4);
     bus.add(lowerWin);
+
+    // 巴士六車輪設計 (前1軸 + 後雙軸)
+    [[-1.65, 3.4], [1.65, 3.4], [-1.65, -2.4], [1.65, -2.4], [-1.65, -3.7], [1.65, -3.7]].forEach(([wx, wz]) => {
+        const w = new THREE.Mesh(tireGeo, tireMat);
+        w.scale.set(1.2, 1.2, 1.2);
+        w.rotation.z = Math.PI / 2;
+        w.position.set(wx, 0.55, wz);
+        bus.add(w);
+    });
 
     bus.userData = { type: "雙層九巴", isBus: true, height: 4.5, hitRadius: 4.3, nearMissRadius: 8.2, lastNearMiss: 0 };
     return bus;
 }
 
-function createRedMinibus() {
+function createGreenRoofMinibus() {
     const van = new THREE.Group();
-    // 米黃色車身與綠頂 (公共小型巴士十九座位配色)[span_10](start_span)[span_10](end_span)
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf3e5ab, roughness: 0.4 });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(2.7, 1.7, 6.4), bodyMat);
-    body.position.y = 1.05;
+    // 經典米黃色車身 (Toyota Coaster 19 座)
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xefe3b8, roughness: 0.4 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.7, 1.75, 6.6), bodyMat);
+    body.position.y = 1.08;
     body.castShadow = true;
     van.add(body);
 
-    const roofMat = new THREE.MeshStandardMaterial({ color: 0x006633, roughness: 0.4 }); // 綠頂
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.65, 6.2), roofMat);
-    roof.position.y = 2.15;
+    // 照片同款翠綠色車頂 + 「公共小型巴士十九座位」白字
+    const roofTex = createTextBannerTexture('PUBLIC LIGHT BUS 19 SEATS 公共小型巴士十九座位', '#008844', '#ffffff', 26);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.62, 6.4), new THREE.MeshBasicMaterial({ map: roofTex }));
+    roof.position.y = 2.18;
     van.add(roof);
 
-    // 車頭黑防撞桿[span_11](start_span)[span_11](end_span)
-    const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.72, 0.3, 0.3), new THREE.MeshStandardMaterial({ color: 0x111111 }));
-    bumper.position.set(0, 0.55, 3.1);
+    // 車頂額頭凸出橙字 LED 路線牌「306B 石門邨 / 旺角」
+    const routeTex = createTextBannerTexture('306B 旺角 / 石門邨', '#1a1100', '#ff7700', 44);
+    const capBox = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.48, 0.4), new THREE.MeshBasicMaterial({ map: routeTex }));
+    capBox.position.set(0, 2.38, 3.15);
+    van.add(capBox);
+
+    // 車頭黑防撞桿與車牌 LL 5771
+    const bumper = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.32, 0.35), new THREE.MeshStandardMaterial({ color: 0x181818 }));
+    bumper.position.set(0, 0.52, 3.22);
     van.add(bumper);
 
-    const winMat = new THREE.MeshStandardMaterial({ color: 0x223344, metalness: 0.8, roughness: 0.2 });
-    const win = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.75, 5.4), winMat);
-    win.position.y = 1.65;
+    const vanPlateTex = createTextBannerTexture('LL 5771', '#ffffff', '#111111', 48);
+    const vanPlate = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.24, 0.05), new THREE.MeshBasicMaterial({ map: vanPlateTex }));
+    vanPlate.position.set(0, 0.48, 3.41);
+    van.add(vanPlate);
+
+    // 銀框大車窗
+    const winMat = new THREE.MeshStandardMaterial({ color: 0x1d2d3a, metalness: 0.8, roughness: 0.2 });
+    const win = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.82, 5.8), winMat);
+    win.position.y = 1.62;
     van.add(win);
 
-    van.userData = { type: "綠Van/紅Van", isBus: false, height: 2.6, hitRadius: 3.0, nearMissRadius: 6.8, lastNearMiss: 0 };
+    // 米黃色輪圈車輪
+    [[-1.35, 1.9], [1.35, 1.9], [-1.35, -1.9], [1.35, -1.9]].forEach(([wx, wz]) => {
+        const w = new THREE.Mesh(tireGeo, tireMat);
+        w.rotation.z = Math.PI / 2;
+        w.position.set(wx, 0.46, wz);
+        van.add(w);
+    });
+
+    van.userData = { type: "十九座綠頂小巴", isBus: false, height: 2.65, hitRadius: 3.0, nearMissRadius: 6.8, lastNearMiss: 0 };
     return van;
 }
 
@@ -665,7 +793,7 @@ for (let i = -GRID_COUNT + 1; i <= GRID_COUNT - 1; i++) {
         const laneOffset = dir * 6.5;
         for (let k = 0; k < 2; k++) {
             const isBus = Math.random() > 0.45;
-            const vehicle = isBus ? createDoubleDeckerBus() : createRedMinibus();
+            const vehicle = isBus ? createDoubleDeckerBus() : createGreenRoofMinibus();
             const isZAxis = (Math.abs(i) + k) % 2 === 0;
             const startPos = (Math.random() - 0.5) * 650;
             const vSpeed = (isBus ? 0.55 : 0.95) + Math.random() * 0.25;
@@ -687,10 +815,10 @@ for (let i = -GRID_COUNT + 1; i <= GRID_COUNT - 1; i++) {
     });
 }
 
-// ================= 7. 高像真度 3D 揮手乘客 =================
+// ================= 7. 立體揮手乘客模型與車頂導航大綠箭咀 =================
 function createRealisticPassenger() {
     const group = new THREE.Group();
-    const shirtMat = new THREE.MeshStandardMaterial({ color: Math.random() > 0.5 ? 0x2266cc : 0xcc3333, roughness: 0.6 });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: 0x2266cc, roughness: 0.6 });
     const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.5, 8), shirtMat);
     torso.position.y = 0.9;
     torso.castShadow = true;
@@ -699,19 +827,16 @@ function createRealisticPassenger() {
     const headMat = new THREE.MeshStandardMaterial({ color: 0xffd1b3, roughness: 0.5 });
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), headMat);
     head.position.y = 1.85;
-    head.castShadow = true;
     group.add(head);
 
-    const armMat = new THREE.MeshStandardMaterial({ color: 0xffd1b3, roughness: 0.5 });
-    const rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.1, 6), armMat);
-    rightArm.position.set(0.5, 1.2, 0);
+    const rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.1, 6), headMat);
+    rightArm.position.set(0.5, 1.25, 0);
     rightArm.rotation.z = -Math.PI / 3;
     group.add(rightArm);
 
     return group;
 }
 
-// ================= 8. 導航箭咀與接客系統 =================
 const arrowGroup = new THREE.Group();
 const arrowMat = new THREE.MeshBasicMaterial({ color: 0x00cc44 });
 const arrowShaft = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.4, 2.0), arrowMat);
@@ -729,23 +854,23 @@ const kowloonSpots = [
     { name: "尖沙咀天星碼頭", x: -STEP * 2, z: -STEP * 3 },
     { name: "深水埗黃金電腦商場", x: STEP * 2, z: STEP * 2 },
     { name: "油麻地果欄", x: -STEP, z: STEP },
-    { name: "佐敦廟街夜市", x: -STEP * 2, z: 0 },
+    { name: "佐敦廟街", x: -STEP * 2, z: 0 },
     { name: "紅磡體育館", x: STEP * 3, z: -STEP * 2 },
     { name: "旺角先達廣場", x: STEP, z: -STEP },
     { name: "尖東海傍", x: 0, z: -STEP * 3 }
 ];
 
 const pickupLines = [
-    "「司機唔該，趕時間去 {dest} 呀！架銀頂紅的真係夠晒經典，開快啲啦！」",
-    "「喂師兄！飛車去 {dest}，拋離隔離架香檳金九巴有雙倍貼士畀你！」",
-    "「唔該去 {dest}，最緊要快，當坐飛機咁開就得㗎喇！」",
-    "「師傅！去 {dest} 呀，晏晝有約，遲到就大件事喇！」"
+    "司機唔該，趕時間去 {dest} 呀，開快少少唔該晒！",
+    "師兄唔該去 {dest}，如果快過隔離架十九座小巴，貼士計雙倍比你！",
+    "師傅唔該車我去 {dest}，趕住見客，麻煩晒你呀！",
+    "唔該去 {dest} 呀師傅，睇住右上角個紅點飛過去就得嘎啦！"
 ];
 
 const dropoffLines = [
-    "「嘩！頭先飛車型到爆呀！呢度車錢加貼士，唔使找！」",
-    "「好彩有你咋，連日間塞車都直接飛過埋！唔該晒師傅！」",
-    "「刺激過玩海洋公園過山車呀！下次一定再幫襯你！」"
+    "嘩，師傅你手車真係好快好定呀，呢度車錢加貼士，唔使找啦！",
+    "好彩有你咋，準時到達，唔該晒你呀師傅！",
+    "坐你架紅的真係快過搭飛機呀，下次一定再幫襯你！"
 ];
 
 let gameState = "WAIT_PICKUP";
@@ -775,12 +900,12 @@ function showCenterMsg(text, color = '#ffcc00') {
 }
 
 let comboTimeout = null;
-function showComboMsg(text, color = '#0066cc') {
+function showComboMsg(text, color = '#0055ff') {
     const el = document.getElementById('combo-msg');
     el.style.color = color;
     el.innerText = text;
     el.style.display = 'block';
-    el.style.transform = 'translate(-50%, -50%) scale(1.3)';
+    el.style.transform = 'translate(-50%, -50%) scale(1.25)';
     setTimeout(() => { el.style.transform = 'translate(-50%, -50%) scale(1)'; }, 120);
     if (comboTimeout) clearTimeout(comboTimeout);
     comboTimeout = setTimeout(() => { el.style.display = 'none'; }, 2200);
@@ -788,7 +913,7 @@ function showComboMsg(text, color = '#0066cc') {
 
 function showDialog(text) {
     const el = document.getElementById('dialog');
-    el.innerText = text;
+    el.innerText = "「" + text + "」";
     el.style.display = 'block';
     speakCantonese(text);
 }
@@ -800,8 +925,8 @@ function spawnPassenger() {
     zoneGroup.position.copy(targetPos);
     ringMat.color.setHex(0x00cc44);
     passenger3DModel.visible = true;
-    document.getElementById('status').innerText = "接客點：" + spot.name;
-    document.getElementById('status').style.color = "#009933";
+    document.getElementById('status').innerText = "接客：" + spot.name;
+    document.getElementById('status').style.color = "#008822";
 }
 
 function pickupPassenger() {
@@ -824,9 +949,9 @@ function pickupPassenger() {
 
     const line = pickupLines[Math.floor(Math.random() * pickupLines.length)].replace('{dest}', nextSpot.name);
     showDialog(line);
-    showCenterMsg("客人上車！踩油去 " + nextSpot.name + "！", "#009933");
+    showCenterMsg("客人上車！前往 " + nextSpot.name, "#00cc44");
     document.getElementById('status').innerText = "目的地：" + nextSpot.name;
-    document.getElementById('status').style.color = "#cc6600";
+    document.getElementById('status').style.color = "#cc5500";
 }
 
 function dropoffPassenger() {
@@ -834,25 +959,18 @@ function dropoffPassenger() {
     totalCash += fare;
     document.getElementById('cash').innerText = "$" + totalCash;
     playSFX('cash');
-    
+
     const line = dropoffLines[Math.floor(Math.random() * dropoffLines.length)];
     showDialog(line);
-    showCenterMsg("正呀！收車資 HK$" + fare + "！", "#ffcc00");
+    showCenterMsg("到達收錢 HK$" + fare + "！", "#ffcc00");
 
-    setTimeout(() => { document.getElementById('dialog').style.display = 'none'; }, 3500);
+    setTimeout(() => { document.getElementById('dialog').style.display = 'none'; }, 3600);
     spawnPassenger();
 }
 
 spawnPassenger();
 
-// ================= 9. 街機物理與操作 =================
-const keys = {};
-window.addEventListener('keydown', e => {
-    keys[e.code] = true;
-    if (e.code === 'KeyH') playSFX('horn');
-});
-window.addEventListener('keyup', e => keys[e.code] = false);
-
+// ================= 8. 街機物理與粒子特效 =================
 let carX = 0, carY = 0, carZ = 0;
 let carVY = 0;
 let isAirborne = false;
@@ -892,10 +1010,10 @@ function getRampInfo(x, z) {
     return null;
 }
 
-// ================= 10. 雷達小地圖繪製 =================
+// ================= 9. 右上角閃爍紅點 GPS 雷達小地圖 =================
 const minimapCanvas = document.getElementById('minimap');
 const mCtx = minimapCanvas.getContext('2d');
-const MAP_SCALE = 0.34;
+const MAP_SCALE = 0.31;
 
 function drawMinimap(now) {
     const W = minimapCanvas.width;
@@ -909,10 +1027,8 @@ function drawMinimap(now) {
 
     mCtx.strokeStyle = 'rgba(0, 102, 204, 0.2)';
     mCtx.lineWidth = 1;
-    [35, 70].forEach(r => {
-        mCtx.beginPath();
-        mCtx.arc(cx, cy, r, 0, Math.PI * 2);
-        mCtx.stroke();
+    [32, 64].forEach(r => {
+        mCtx.beginPath(); mCtx.arc(cx, cy, r, 0, Math.PI * 2); mCtx.stroke();
     });
 
     mCtx.save();
@@ -921,41 +1037,36 @@ function drawMinimap(now) {
 
     mCtx.fillStyle = '#b0bfc8';
     mCtx.strokeStyle = '#8899aa';
-    mCtx.lineWidth = 1;
     for (const b of buildingColliders) {
         const bx = (b.cx - carX) * MAP_SCALE;
         const bz = (b.cz - carZ) * MAP_SCALE;
         const bSize = b.size * MAP_SCALE;
-        if (Math.abs(bx) < 130 && Math.abs(bz) < 130) {
+        if (Math.abs(bx) < 120 && Math.abs(bz) < 120) {
             mCtx.fillRect(bx - bSize / 2, bz - bSize / 2, bSize, bSize);
             mCtx.strokeRect(bx - bSize / 2, bz - bSize / 2, bSize, bSize);
         }
     }
 
-    mCtx.fillStyle = '#ff6600';
+    mCtx.fillStyle = '#0088ff';
     for (const r of ramps) {
         const rx = (r.x - carX) * MAP_SCALE;
         const rz = (r.z - carZ) * MAP_SCALE;
-        if (Math.hypot(rx, rz) < 95) {
-            mCtx.fillRect(rx - 2.5, rz - 2.5, 5, 5);
-        }
+        if (Math.hypot(rx, rz) < 85) mCtx.fillRect(rx - 2.5, rz - 2.5, 5, 5);
     }
 
     for (const v of trafficVehicles) {
         const vx = (v.position.x - carX) * MAP_SCALE;
         const vz = (v.position.z - carZ) * MAP_SCALE;
-        if (Math.hypot(vx, vz) < 95) {
-            mCtx.fillStyle = v.userData.isBus ? '#cc9900' : '#cc3300';
-            mCtx.beginPath();
-            mCtx.arc(vx, vz, v.userData.isBus ? 3.2 : 2.3, 0, Math.PI * 2);
-            mCtx.fill();
+        if (Math.hypot(vx, vz) < 85) {
+            mCtx.fillStyle = v.userData.isBus ? '#cc9900' : '#008844';
+            mCtx.beginPath(); mCtx.arc(vx, vz, v.userData.isBus ? 3.0 : 2.2, 0, Math.PI * 2); mCtx.fill();
         }
     }
 
     let tx = (targetPos.x - carX) * MAP_SCALE;
     let tz = (targetPos.z - carZ) * MAP_SCALE;
     const distOnMap = Math.hypot(tx, tz);
-    const maxRadarRadius = 86;
+    const maxRadarRadius = 76;
 
     if (distOnMap > maxRadarRadius) {
         tx = (tx / distOnMap) * maxRadarRadius;
@@ -963,39 +1074,31 @@ function drawMinimap(now) {
     }
 
     const pulse = (Math.sin(now * 0.012) + 1) * 0.5;
-    const ringRadius = 5 + ((now * 0.025) % 14);
-    const ringAlpha = Math.max(0, 1 - ((ringRadius - 5) / 14));
+    const ringRadius = 4 + ((now * 0.025) % 13);
+    const ringAlpha = Math.max(0, 1 - ((ringRadius - 4) / 13));
 
-    mCtx.strokeStyle = `rgba(204, 0, 0, ${ringAlpha})`;
-    mCtx.lineWidth = 2.2;
-    mCtx.beginPath();
-    mCtx.arc(tx, tz, ringRadius, 0, Math.PI * 2);
-    mCtx.stroke();
+    mCtx.strokeStyle = `rgba(220, 0, 0, ${ringAlpha})`;
+    mCtx.lineWidth = 2;
+    mCtx.beginPath(); mCtx.arc(tx, tz, ringRadius, 0, Math.PI * 2); mCtx.stroke();
 
-    mCtx.fillStyle = pulse > 0.25 ? '#ff0000' : '#ff9999';
-    mCtx.beginPath();
-    mCtx.arc(tx, tz, 4.5 + pulse * 2.5, 0, Math.PI * 2);
-    mCtx.fill();
+    mCtx.fillStyle = pulse > 0.25 ? '#ff0000' : '#ff8888';
+    mCtx.beginPath(); mCtx.arc(tx, tz, 4 + pulse * 2.2, 0, Math.PI * 2); mCtx.fill();
 
     mCtx.restore();
 
     mCtx.save();
     mCtx.translate(cx, cy);
-    mCtx.fillStyle = '#0044ff';
+    mCtx.fillStyle = '#d9001b';
     mCtx.strokeStyle = '#ffffff';
     mCtx.lineWidth = 2;
     mCtx.beginPath();
-    mCtx.moveTo(0, -8);
-    mCtx.lineTo(6, 6);
-    mCtx.lineTo(0, 3);
-    mCtx.lineTo(-6, 6);
+    mCtx.moveTo(0, -8); mCtx.lineTo(6, 6); mCtx.lineTo(0, 3); mCtx.lineTo(-6, 6);
     mCtx.closePath();
-    mCtx.fill();
-    mCtx.stroke();
+    mCtx.fill(); mCtx.stroke();
     mCtx.restore();
 }
 
-// ================= 11. 遊戲主迴圈 =================
+// ================= 10. 遊戲主迴圈 =================
 let lastTime = performance.now();
 
 function animate(now) {
@@ -1007,32 +1110,32 @@ function animate(now) {
         timeLeft = Math.max(0, timeLeft - dt);
         document.getElementById('timer').innerText = timeLeft.toFixed(1);
     } else if (gameStarted && timeLeft <= 0) {
-        showCenterMsg("夠鐘收工！今日總收入 HK$" + totalCash, "#cc0000");
+        showCenterMsg("夠鐘收工！總收入 HK$" + totalCash, "#cc0000");
     }
 
-    const isDrifting = keys['Space'];
-    const isDash = keys['ShiftLeft'] || keys['ShiftRight'];
-    const isBraking = (keys['KeyS'] || keys['ArrowDown']) && speed > 0.4;
+    const isDrifting = isControlActive('drift');
+    const isDash = isControlActive('dash');
+    const isBraking = isControlActive('brake') && speed > 0.4;
 
     if (gameStarted && timeLeft > 0) {
-        if (keys['KeyW'] || keys['ArrowUp']) {
+        if (isControlActive('gas') || isDash) {
             const topSpeed = isDash ? CRAZY_DASH_SPEED : MAX_SPEED;
             speed += (isDash ? 0.095 : 0.048);
             if (speed > topSpeed) speed = topSpeed;
-        } else if (keys['KeyS'] || keys['ArrowDown']) {
+        } else if (isControlActive('brake')) {
             if (!isAirborne) speed -= 0.085;
             if (speed < -0.8) speed = -0.8;
         } else if (!isAirborne) {
             speed *= 0.97;
         }
 
-        let turnRate = isAirborne ? 0.022 : (isDrifting ? 0.068 : 0.042);
-        if (Math.abs(speed) > 0.05) {
+        let turnRate = isAirborne ? 0.022 : (isDrifting ? 0.068 : 0.044);
+        if (Math.abs(speed) > 0.04) {
             const dir = speed > 0 ? 1 : -1;
-            if (keys['KeyA'] || keys['ArrowLeft']) {
+            if (isControlActive('left')) {
                 carAngle += turnRate * dir;
                 taxiGroup.rotation.z = THREE.MathUtils.lerp(taxiGroup.rotation.z, 0.13, 0.2);
-            } else if (keys['KeyD'] || keys['ArrowRight']) {
+            } else if (isControlActive('right')) {
                 carAngle -= turnRate * dir;
                 taxiGroup.rotation.z = THREE.MathUtils.lerp(taxiGroup.rotation.z, -0.13, 0.2);
             } else {
@@ -1046,10 +1149,10 @@ function animate(now) {
     if (audioCtx && soundEnabled) {
         const targetPitch = 52 + Math.abs(speed) * 68 + (isDash ? 45 : 0) + (isAirborne ? 35 : 0);
         engineOsc.frequency.setTargetAtTime(targetPitch, audioCtx.currentTime, 0.04);
-        engineGain.gain.setTargetAtTime(0.11 + Math.min(0.12, Math.abs(speed) * 0.04), audioCtx.currentTime, 0.05);
+        engineGain.gain.setTargetAtTime(0.1 + Math.min(0.12, Math.abs(speed) * 0.04), audioCtx.currentTime, 0.05);
 
         const shouldSkid = !isAirborne && ((isDrifting && Math.abs(speed) > 0.75) || isBraking);
-        skidGain.gain.setTargetAtTime(shouldSkid ? 0.22 : 0.0, audioCtx.currentTime, 0.04);
+        skidGain.gain.setTargetAtTime(shouldSkid ? 0.2 : 0.0, audioCtx.currentTime, 0.04);
     }
 
     const grip = isAirborne ? 0.02 : (isDrifting ? 0.06 : 0.25);
@@ -1059,7 +1162,7 @@ function animate(now) {
     moveAngle += diff * grip;
 
     if (!isAirborne && isDrifting && Math.abs(speed) > 0.8) {
-        spawnParticle(carX, 0.4, carZ, 0xcccccc, 1.06);
+        spawnParticle(carX, 0.4, carZ, 0xeeeeee, 1.06);
     }
 
     const nextX = carX + Math.sin(moveAngle) * speed;
@@ -1096,7 +1199,7 @@ function animate(now) {
         spawnParticle(carX, carY + 0.5, carZ, 0xff00ff, 1.04);
 
         airMeterEl.style.display = 'block';
-        airMeterEl.innerText = `✈️ 凌空飛躍中！離地高度: ${(carY * 1.4).toFixed(1)}m`;
+        airMeterEl.innerText = `✈️ 凌空飛躍: ${(carY * 1.4).toFixed(1)}m`;
 
         if (carY <= 0) {
             carY = 0;
@@ -1114,10 +1217,10 @@ function animate(now) {
 
                 for (let i = 0; i < 12; i++) spawnParticle(carX, 0.8, carZ, 0xffcc00, 1.12);
                 if (jumpedOverBus) {
-                    showComboMsg(`🚀 神級特技：凌空飛越巴士頂 (${jumpDist}m)！ +$${jumpBonus}`, '#cc00cc');
-                    speakCantonese("嘩！日間飛過架九巴車頂呀，師傅真係車神！");
+                    showComboMsg(`🚀 神級特技：飛越巴士頂 (${jumpDist}m)！ +$${jumpBonus}`, '#cc00cc');
+                    speakCantonese("嘩，師傅連雙層九巴都飛過埋，真係車神呀！");
                 } else {
-                    showComboMsg(`🚀 飛車特技 CRAZY JUMP (${jumpDist}m)！ +$${jumpBonus}`, '#0066cc');
+                    showComboMsg(`🚀 飛車特技 CRAZY JUMP (${jumpDist}m)！ +$${jumpBonus}`, '#0055ff');
                 }
             }
         }
@@ -1141,7 +1244,7 @@ function animate(now) {
             if (!jumpedOverBus) {
                 jumpedOverBus = true;
                 playSFX('nearmiss');
-                showComboMsg(`🔥 正在飛越${v.userData.type}車頂！`, '#cc6600');
+                showComboMsg(`🔥 正在飛越${v.userData.type}車頂！`, '#cc5500');
             }
         } else if (dist < v.userData.hitRadius && carY < v.userData.height - 0.8) {
             speed = -0.7;
@@ -1163,7 +1266,7 @@ function animate(now) {
             playSFX('nearmiss');
 
             for (let s = 0; s < 5; s++) spawnParticle(carX, 1.2, carZ, 0xffcc00, 1.08);
-            showComboMsg(`⚡ 貼身閃避${v.userData.type}！ +$${tip} (Crazy Combo x${nearMissCombo})`, '#0066cc');
+            showComboMsg(`⚡ 貼身閃避${v.userData.type}！ +$${tip} (Combo x${nearMissCombo})`, '#0055ff');
         }
     });
 
